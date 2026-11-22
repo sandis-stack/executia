@@ -159,6 +159,24 @@ a{color:inherit;text-decoration:none}
   line-height:1.55;
 }
 
+/* BACKLOG-737 G1 — pin footer on short pages (no filler). */
+html{height:100%}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+body > main,
+body > .legal-main,
+body > .main{
+  flex:1 0 auto;
+}
+.site-footer{
+  margin-top:auto;
+  flex-shrink:0;
+}
+
 /* Canonical institutional footer (BACKLOG-660 compact band) */
 .site-footer.entry-footer{
   background:#fff;
@@ -185,7 +203,7 @@ a{color:inherit;text-decoration:none}
 .entry-footer-brand-block{
   grid-area:brand;
   display:flex;
-  align-items:flex-start;
+  align-items:center; /* BACKLOG-737 G3 lockup: E-mark centre = wordmark centre */
   gap:.65rem;
   min-width:0;
 }
@@ -193,7 +211,7 @@ a{color:inherit;text-decoration:none}
   display:block;
   width:22px;
   height:22px;
-  margin:.15rem 0 0;
+  margin:0;
   flex:0 0 auto;
   color:#0f2d4a;
 }
@@ -266,10 +284,17 @@ a{color:inherit;text-decoration:none}
   color:#94a3b8;
   line-height:1.4;
 }
+.entry-footer-legal-seg{white-space:nowrap;display:inline}
+.entry-footer-legal-seg--next::before{
+  content:' · ';
+  white-space:nowrap;
+}
 .entry-footer-legal a{color:inherit;text-decoration:none}
 .entry-footer-legal a:hover{color:#0f2d4a}
 @media (max-width:767px){
   /* BACKLOG-671 — 375 footer: equal link gaps, shared left edge, ≤300px. */
+  /* BACKLOG-737 G3 lockup phone: tagline + links share left edge. */
+  .entry-footer-nav--inline{justify-content:flex-start}
   .entry-footer-inner--compact{
     grid-template-columns:1fr;
     grid-template-areas:

@@ -1,7 +1,7 @@
 /**
  * EXECUTIA global brand + footers.
- * Canonical: compact institutional footer (all public pages except Contact/legal destinations).
- * Legal destination pages: compact legal footer.
+ * Canonical: one compact institutional footer site-wide (BACKLOG-737).
+ * Legal destination pages use the same compact footer (no separate legal-footer family).
  *
  * TASK-37: footers are also inlined in HTML for crawlers (SSR). mountFooter is a no-op when
  * the static footer is already present (no [data-platform-footer] mount left).
@@ -24,13 +24,13 @@
   var LEGAL_COPY =
     '\u00a9 2026 EXECUTIA AS \u00b7 Org. no. 838 230 962';
 
-  // BACKLOG-731 X3 — each · segment white-space:nowrap (wrap only between segments).
+  // BACKLOG-737 G3 — separators via ::before on following segments (never orphan · at line start/end).
   var LEGAL_LINE =
     '<span class="entry-footer-legal-seg">' +
     LEGAL_COPY +
-    '</span> \u00b7 ' +
-    '<span class="entry-footer-legal-seg">Lerkeveien 6B, 4314 Sandnes, Norway</span> \u00b7 ' +
-    '<span class="entry-footer-legal-seg"><a href="mailto:contact@executia.io">contact@executia.io</a></span>';
+    '</span>' +
+    '<span class="entry-footer-legal-seg entry-footer-legal-seg--next">Lerkeveien 6B, 4314 Sandnes, Norway</span>' +
+    '<span class="entry-footer-legal-seg entry-footer-legal-seg--next"><a href="mailto:contact@executia.io">contact@executia.io</a></span>';
 
   function renderBrandIdentity() {
     return (
@@ -69,31 +69,12 @@
     );
   }
 
-  /** Minimal legal footer — Contact and legal destination pages. */
+  /** BACKLOG-737 — legal pages use the same compact footer (alias). */
   function renderLegalFooter() {
-    return (
-      '<footer class="site-footer legal-footer" role="contentinfo" data-footer-ssr="true">' +
-      '<div class="legal-footer-inner">' +
-      '<p class="legal-footer-copy">' +
-      LEGAL_COPY +
-      '</p>' +
-      '<p class="legal-footer-copy">Lerkeveien 6B, 4314 Sandnes, Norway</p>' +
-      '<p class="legal-footer-copy"><a href="mailto:contact@executia.io">contact@executia.io</a></p>' +
-      '<nav class="legal-footer-nav" aria-label="Legal">' +
-      LEGAL_NAV +
-      '</nav>' +
-      '</div>' +
-      '</footer>'
-    );
+    return renderInstitutionalFooter();
   }
 
   function resolveFooterVariant(mount) {
-    var attr = (mount.getAttribute('data-platform-footer') || '').trim().toLowerCase();
-    if (attr === 'legal') return 'legal';
-    if (document.body) {
-      var page = document.body.getAttribute('data-page') || '';
-      if (page === 'contact' || page === 'legal') return 'legal';
-    }
     return 'institutional';
   }
 
@@ -111,8 +92,7 @@
       var mount = document.querySelector('[data-platform-footer]');
       if (!mount) return;
       var variant = resolveFooterVariant(mount);
-      mount.outerHTML =
-        variant === 'legal' ? renderLegalFooter() : renderInstitutionalFooter();
+      mount.outerHTML = renderInstitutionalFooter();
     },
   };
 

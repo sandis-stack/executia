@@ -116,7 +116,8 @@ test('legal pages stay on the existing design and remain mobile-width readable',
     assert.match(html, /assets\/legal.css/, `${label} uses legal.css`);
     assert.match(html, /assets\/app.css/, `${label} uses app.css`);
     // TASK-37: legal footer is server-rendered (or still a mount for inject).
-    assert.match(html, /data-platform-footer="legal"|legal-footer.*data-footer-ssr="true"/s);
+    assert.match(html, /entry-footer.*data-footer-ssr="true"|data-platform-footer/s);
+    assert.doesNotMatch(html, /class="site-footer legal-footer"/, `${label} must not keep legal-footer family`);
   }
 });
 
