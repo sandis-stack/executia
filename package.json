@@ -4,9 +4,12 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "@executia/execution-intelligence-core": "file:../executia-layer/packages/execution-intelligence-core"
+    "@executia/execution-intelligence-core": "file:../executia-layer/packages/execution-intelligence-core",
+    "@neondatabase/serverless": "^1.2.1"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "postinstall": "node scripts/sync-execution-intelligence-core.mjs",
     "sync:intelligence-core": "node scripts/sync-execution-intelligence-core.mjs",
