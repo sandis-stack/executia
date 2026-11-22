@@ -578,7 +578,7 @@ body[data-page="pilot"] #pf-heading{
   background-size:12px 8px;
 }
 
-/* BACKLOG-660 / #724 W3 — editable calculator summary; wrap full line at phone widths */
+/* BACKLOG-660 / #724 W3 / #731 X1 — height follows content (no inner scroll). */
 .evc-calc-summary .input,
 #calculator-summary.input{
   margin:0;
@@ -588,9 +588,15 @@ body[data-page="pilot"] #pf-heading{
   white-space:pre-wrap;
   overflow-wrap:anywhere;
   word-break:break-word;
-  resize:vertical;
-  min-height:2.6em;
+  overflow-x:hidden;
+  overflow-y:hidden;
+  resize:none;
+  field-sizing:content;
+  min-height:0;
   line-height:1.35;
   width:100%;
   box-sizing:border-box;
+}
+.entry-footer-legal-seg{
+  white-space:nowrap;
 }

@@ -24,10 +24,13 @@
   var LEGAL_COPY =
     '\u00a9 2026 EXECUTIA AS \u00b7 Org. no. 838 230 962';
 
+  // BACKLOG-731 X3 — each · segment white-space:nowrap (wrap only between segments).
   var LEGAL_LINE =
+    '<span class="entry-footer-legal-seg">' +
     LEGAL_COPY +
-    ' \u00b7 Lerkeveien 6B, 4314 Sandnes, Norway \u00b7 ' +
-    '<a href="mailto:contact@executia.io">contact@executia.io</a>';
+    '</span> \u00b7 ' +
+    '<span class="entry-footer-legal-seg">Lerkeveien 6B, 4314 Sandnes, Norway</span> \u00b7 ' +
+    '<span class="entry-footer-legal-seg"><a href="mailto:contact@executia.io">contact@executia.io</a></span>';
 
   function renderBrandIdentity() {
     return (

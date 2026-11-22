@@ -410,8 +410,10 @@ export function prefillRequestForm(form) {
     if (summary) {
       if (summary.tagName === 'INPUT' || summary.tagName === 'TEXTAREA') {
         summary.value = line;
+        sizeCalculatorSummaryTextarea(summary);
         summary.oninput = () => {
           if (meta) meta.value = summary.value;
+          sizeCalculatorSummaryTextarea(summary);
         };
       } else {
         summary.hidden = false;
@@ -420,6 +422,13 @@ export function prefillRequestForm(form) {
     }
     if (meta) meta.value = line;
   }
+}
+
+/** BACKLOG-731 X1 — textarea height = scrollHeight (field-sizing:content fallback). */
+export function sizeCalculatorSummaryTextarea(el) {
+  if (!el || el.tagName !== 'TEXTAREA') return;
+  el.style.height = 'auto';
+  el.style.height = `${el.scrollHeight}px`;
 }
 
 export function initPublicFunnelIntegration() {
