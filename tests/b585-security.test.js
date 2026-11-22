@@ -55,29 +55,21 @@ test('buildFunnelSummary uses calculator currency and omits Score/Recoverable li
 test('calculator summary never uses innerHTML from URL params (bootstrap + module)', () => {
   const boot = read('assets/public-funnel-bootstrap.js');
   const mod = read('assets/public-funnel.js');
-  assert.match(boot, /setStrongLine|createElement\('strong'\)/);
-  assert.doesNotMatch(
-    boot,
-    /summary\.innerHTML\s*=\s*'<strong>'\s*\+\s*line/,
-  );
-  assert.doesNotMatch(
-    mod,
-    /summary\.innerHTML\s*=\s*`<strong>\$\{line\}/,
-  );
+  assert.match(boot, /setCalculatorSummary/);
+  assert.doesNotMatch(boot, /summary\.innerHTML\s*=/);
+  assert.doesNotMatch(mod, /summary\.innerHTML\s*=/);
   assert.match(boot, /sanitizeCurrency/);
-  assert.match(mod, /sanitizeCurrency\(params\.get\('currency'\)/);
+  assert.match(mod, /sanitizeCurrency\(/);
 });
 
 test('crafted ?people= XSS payload stays text in prefill path (source contract)', () => {
   const payload = '<img src=x onerror=alert(1)>';
-  // Both files push people into a plain string `line`, then textContent/strong.textContent.
   const boot = read('assets/public-funnel-bootstrap.js');
   const mod = read('assets/public-funnel.js');
-  assert.match(boot, /people \+ ' people'/);
+  assert.match(boot, /String\(people\) \+ ' people'/);
   assert.match(mod, /\$\{people\} people/);
-  assert.match(boot, /strong\.textContent\s*=\s*line/);
-  assert.match(mod, /strong\.textContent\s*=\s*line/);
-  // Ensure payload characters would be text if passed through textContent (API contract).
+  assert.match(boot, /summary\.value\s*=\s*line|setCalculatorSummary/);
+  assert.match(mod, /summary\.value\s*=\s*line/);
   assert.equal(payload.includes('<img'), true);
   assert.doesNotMatch(boot, /summary\.innerHTML/);
   assert.doesNotMatch(mod, /summary\.innerHTML/);

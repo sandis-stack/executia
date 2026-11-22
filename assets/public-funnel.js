@@ -372,36 +372,53 @@ export function prefillRequestForm(form) {
     }
   }
 
-  if (context) context.value = buildFunnelSummary(ctx);
+  // BACKLOG-660 — never prefill #context (visitor's own words).
 
-  // TASK-47 / #585 calculator query → summary banner (text nodes only).
-  if (source === 'calculator' || source === 'execution-value-calculator') {
-    const mode = params.get('mode') || '';
-    const people = params.get('people');
-    const currency = sanitizeCurrency(params.get('currency') || 'USD');
-    const annualLoss = params.get('annualLoss');
-    const hours = params.get('hours');
+  const calc = ctx.calculator?.results;
+  const inputs = ctx.calculator?.inputs;
+  const fromCalc =
+    source === 'calculator' ||
+    source === 'execution-value-calculator' ||
+    Boolean(calc);
+
+  if (fromCalc) {
+    const people =
+      params.get('people') ||
+      (inputs?.people != null ? inputs.people : inputs?.employees);
+    const currency = sanitizeCurrency(
+      params.get('currency') ||
+        ctx.calculator?.currency ||
+        calc?.currency ||
+        inputs?.currency ||
+        'USD',
+    );
+    const annualLoss =
+      params.get('annualLoss') ||
+      (calc?.annualLoss != null ? calc.annualLoss : calc?.display?.annualLoss);
+    const hours = params.get('hours') || calc?.hoursPerYear;
+    const parts = [];
+    if (people) parts.push(`${people} people`);
+    if (annualLoss != null && annualLoss !== '') {
+      parts.push(`about ${formatCurrency(Number(annualLoss), currency)} a year`);
+    }
+    if (hours != null && hours !== '') parts.push(`${hours} hours a year`);
+    const line = parts.length ? `From the calculator: ${parts.join(' · ')}` : 'From the calculator.';
+    const wrap = form.querySelector('#calculator-summary-wrap');
     const summary = form.querySelector('#calculator-summary');
     const meta = form.querySelector('#calculator-meta');
-    const parts = [];
-    if (mode === 'small') {
-      if (people) parts.push(`${people} people`);
-      if (annualLoss) parts.push(`about ${currency} ${Number(annualLoss).toLocaleString('en-US')} a year`);
-      if (hours) parts.push(`${hours} hours/year`);
-    } else if (mode === 'org' && annualLoss) {
-      parts.push(`about ${currency} ${Number(annualLoss).toLocaleString('en-US')} loss/year`);
-    }
-    const line = parts.length ? `From the calculator: ${parts.join(', ')}` : 'From the calculator.';
+    if (wrap) wrap.hidden = false;
     if (summary) {
-      summary.hidden = false;
-      summary.textContent = '';
-      const strong = document.createElement('strong');
-      strong.textContent = line;
-      summary.appendChild(strong);
-      summary.appendChild(document.createTextNode(' You can edit the form below.'));
+      if (summary.tagName === 'INPUT' || summary.tagName === 'TEXTAREA') {
+        summary.value = line;
+        summary.oninput = () => {
+          if (meta) meta.value = summary.value;
+        };
+      } else {
+        summary.hidden = false;
+        summary.textContent = line;
+      }
     }
     if (meta) meta.value = line;
-    if (context && !String(context.value || '').trim()) context.value = line;
   }
 }
 
