@@ -203,7 +203,16 @@ body > .main{
 .entry-footer-brand-block{
   grid-area:brand;
   display:flex;
-  align-items:center; /* BACKLOG-737 G3 lockup: E-mark centre = wordmark centre */
+  flex-direction:column;
+  align-items:flex-start;
+  gap:.2rem;
+  min-width:0;
+}
+/* BACKLOG-740 K1 — mark vertical centre = wordmark text-box centre (±1 px asserted in capture). */
+.entry-footer-lockup{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
   gap:.65rem;
   min-width:0;
 }
@@ -215,7 +224,7 @@ body > .main{
   flex:0 0 auto;
   color:#0f2d4a;
 }
-.entry-footer-brand-text{min-width:0}
+.entry-footer-brand-text{min-width:0;padding-left:0} /* phone: tagline left = brand-block left = links left */
 .entry-footer-brand{
   margin:0;
   font-size:.75rem;
@@ -223,6 +232,7 @@ body > .main{
   letter-spacing:.14em;
   text-transform:uppercase;
   color:#0f2d4a;
+  line-height:1.2;
 }
 .entry-footer-standard{
   margin:.2rem 0 0;

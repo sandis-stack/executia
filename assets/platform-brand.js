@@ -45,9 +45,12 @@
       '<footer class="site-footer entry-footer" role="contentinfo" data-footer-ssr="true">' +
       '<div class="entry-footer-inner entry-footer-inner--compact">' +
       '<div class="entry-footer-brand-block">' +
+      /* BACKLOG-740 K1 — lockup row: mark centres on wordmark only (not whole text block). */
+      '<div class="entry-footer-lockup">' +
       '<svg class="entry-footer-mark" viewBox="3 4 56 56" aria-hidden="true" focusable="false"><circle cx="10" cy="32" r="4" fill="#008C9C"/><path fill="currentColor" d="M24 8h32v8H32v12h20v8H32v12h24v8H24V36h-6v-8h6z"/></svg>' +
-      '<div class="entry-footer-brand-text">' +
       '<p class="entry-footer-brand">EXECUTIA<span class="brand-tm">\u00ae</span></p>' +
+      '</div>' +
+      '<div class="entry-footer-brand-text">' +
       '<p class="entry-footer-standard">EXECUTIA validates execution before it happens.</p>' +
       '<p class="entry-footer-model">Built around the Execution Integrity Model\u00ae</p>' +
       '</div>' +
