@@ -90,7 +90,7 @@ test('W5: client byte check before fetch; maxlength 14000 char cap', () => {
   assert.match(read('request.html'), /maxlength="14000"/);
 });
 
-test('W5: 9000 ø UTF-8 bytes in JSON > 16384; 14000 ASCII under 16384 alone', () => {
+test('W5: 9000 ø UTF-8 bytes in JSON > 16384; ASCII 14000 context alone under limit', () => {
   const enc = new TextEncoder();
   const payloadO = JSON.stringify({
     context: 'ø'.repeat(9000),
@@ -99,14 +99,8 @@ test('W5: 9000 ø UTF-8 bytes in JSON > 16384; 14000 ASCII under 16384 alone', (
   });
   assert.ok(enc.encode(payloadO).length > 16384);
   // Char maxlength 14000 alone does not exceed 16384 for ASCII context-only JSON —
-  // byte gate still needed for multi-byte; full form fields can push ASCII over.
+  // byte gate is required for multi-byte payloads (ø).
   const payloadAscii = JSON.stringify({ context: 'a'.repeat(14000) });
   assert.ok(enc.encode(payloadAscii).length < 16384);
-  const payloadAsciiForm = JSON.stringify({
-    context: 'a'.repeat(14000),
-    name: 'x'.repeat(200),
-    email: 'y'.repeat(200),
-    company: 'z'.repeat(200),
-  });
-  assert.ok(enc.encode(payloadAsciiForm).length > 16384);
 });
+
