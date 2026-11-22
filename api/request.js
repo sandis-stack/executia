@@ -99,12 +99,47 @@ function calculatorSummaryFromBody(b) {
   return s ? s.slice(0, 8000) : null;
 }
 
+/** BACKLOG-665 N2 — granular email_status for stored rows + API. */
+function classifyEmailStatus(userOk, operatorOk) {
+  if (userOk && operatorOk) return "sent";
+  if (operatorOk && !userOk) return "operator_only";
+  if (userOk && !operatorOk) return "user_only";
+  return "failed";
+}
+
+const MAX_BODY_BYTES = 16 * 1024; // BACKLOG-665 N3
+
+function bodyByteLength(body) {
+  try {
+    return Buffer.byteLength(JSON.stringify(body || {}), "utf8");
+  } catch {
+    return MAX_BODY_BYTES + 1;
+  }
+}
+
 // ── Handler ──────────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { ok:false, error:"METHOD_NOT_ALLOWED" });
 
   try {
     const b = req.body || {};
+
+    // BACKLOG-665 N3 — body size gate (413) before any store/email.
+    if (bodyByteLength(b) > MAX_BODY_BYTES) {
+      return json(res, 413, { ok: false, error: "PAYLOAD_TOO_LARGE" });
+    }
+
+    // BACKLOG-665 N3 — hidden honeypot; filled ⇒ 200, no store, no email.
+    const honeypot = clean(b.website || b.company_url || b.honeypot);
+    if (honeypot) {
+      return json(res, 200, {
+        ok: true,
+        status: "REQUEST_RECEIVED",
+        stored: false,
+        email_status: "skipped",
+      });
+    }
+
     const organization = clean(b.organization || b.company);
     const operator     = clean(b.operator     || b.name);
     const email        = clean(b.email);
@@ -166,8 +201,7 @@ export default async function handler(req, res) {
       });
     }
 
-    const emailsOk = userEmail.ok && operatorEmail.ok;
-    const emailStatus = emailsOk ? "sent" : "failed";
+    const emailStatus = classifyEmailStatus(userEmail.ok, operatorEmail.ok);
 
     if (dbOk) {
       await pilotStore.updateEmailStatus(requestId, emailStatus);
@@ -192,10 +226,11 @@ export default async function handler(req, res) {
     // ── 3) Response truth ───────────────────────────────────────────────────
     // Row stored → ok even if email failed (lead is not lost).
     if (dbOk) {
-      if (!emailsOk) {
+      if (emailStatus !== "sent") {
         console.error("REQUEST_EMAIL_FAILED_AFTER_STORE", requestId, {
           user: userEmail.ok,
           operator: operatorEmail.ok,
+          email_status: emailStatus,
         });
       }
       return json(res, 200, {
@@ -209,21 +244,25 @@ export default async function handler(req, res) {
       });
     }
 
-    // DB unavailable + email ok → ok + log (legacy email path still works)
-    if (emailsOk) {
-      console.error("PILOT_REQUEST_DB_UNAVAILABLE_EMAIL_OK", requestId, stored.error || "DB_UNAVAILABLE");
+    // BACKLOG-665 N1 — DB down: criterion = operator email ok (lead reached ops).
+    if (operatorEmail.ok) {
+      console.error("PILOT_REQUEST_DB_UNAVAILABLE_OPERATOR_OK", requestId, {
+        db: stored.error || "DB_UNAVAILABLE",
+        user: userEmail.ok,
+        email_status: emailStatus,
+      });
       return json(res, 200, {
         ok: true,
         request_id: requestId,
         status: "REQUEST_RECEIVED",
         stored: false,
-        email_status: "sent",
-        email_user_sent: true,
+        email_status: emailStatus,
+        email_user_sent: userEmail.ok,
         email_operator_sent: true,
       });
     }
 
-    // Both fail → plain error with contact@executia.io
+    // DB down + operator email failed → plain error with contact@executia.io
     console.error("REQUEST_STORE_AND_EMAIL_FAILED", requestId, {
       db: stored.error,
       user: userEmail.error,

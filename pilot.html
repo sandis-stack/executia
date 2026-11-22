@@ -165,6 +165,10 @@
         </div>
         <input type="hidden" id="calculator-meta" name="calculatorMeta" value="">
         <input type="hidden" name="source" value="pilot">
+        <div class="field pf-honeypot" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+          <label for="website">Company website</label>
+          <input class="input" type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
         <div class="field"><label for="organization">Company</label><input class="input" id="organization" name="organization" required placeholder="Company name" autocomplete="organization"></div>
         <div class="field"><label for="operator">Your name</label><input class="input" id="operator" name="operator" required placeholder="Your name" autocomplete="name"></div>
         <div class="field"><label for="email">Work email</label><input class="input" id="email" name="email" type="email" required placeholder="name@company.com" autocomplete="email"></div>
