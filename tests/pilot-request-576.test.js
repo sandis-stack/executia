@@ -44,7 +44,9 @@ test('N2/#655 film slot has sources + poster; no placeholder; no autoplay', () =
   assert.match(html, /executia-pilot-film-v3\.2\.mp4/);
   assert.match(html, /media="\(max-width: 767px\)"/);
   assert.match(html, /media="\(min-width: 768px\)"/);
-  assert.match(html, /<track kind="captions"[^>]*default/);
+  // BACKLOG-665C — music/soundtrack only → no empty captions track.
+  assert.doesNotMatch(html, /<track\s+kind="captions"/);
+  assert.match(html, /data-poster-phone="\/assets\/film\/pilot-film-poster-4x5\.jpg"/);
   assert.match(html, /pilot-film-slot\.js/);
   assert.doesNotMatch(html, /pf-film-placeholder/);
   assert.doesNotMatch(html, /\bautoplay\b/);
