@@ -1,6 +1,7 @@
 /**
- * BACKLOG-576 N2 — show /pilot film only when data-film-src is non-empty.
- * Empty slot stays hidden with zero visible text.
+ * BACKLOG-576 N2 / #655 — show /pilot film when data-film-src is non-empty.
+ * Prefer <source> children (responsive 4:5 / 16:9); do not force download before play
+ * (preload=metadata only; no autoplay).
  */
 (function () {
   function activateFilmSlot(section) {
@@ -12,10 +13,14 @@
     }
     var video = section.querySelector('video');
     if (!video) return;
-    video.setAttribute('src', src);
+    var hasSources = video.querySelectorAll('source[src]').length > 0;
+    if (!hasSources) {
+      video.setAttribute('src', src);
+    }
     video.setAttribute('controls', '');
     video.setAttribute('playsinline', '');
     video.setAttribute('preload', 'metadata');
+    video.setAttribute('muted', '');
     video.removeAttribute('autoplay');
     section.hidden = false;
     section.dataset.filmActivated = '1';
