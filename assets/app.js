@@ -97,7 +97,7 @@
       set('s-request','RUNNING'); set('s-validation','CHECKING'); set('s-decision','—'); set('s-registry','—'); set('s-ledger','—'); set('s-audit','—');
       const msg=document.getElementById('demo-message'); if(msg) msg.textContent='Execution engine is validating the request.';
       try{
-        const res=await fetch('https://execution.executia.io/api/v1/execute',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({intended_result:text||'Approve controlled execution',source:'executia.io',mode:'PUBLIC_DEMO'})});
+        const res={ok:false}; // BACKLOG-658/665: dead demo host removed — no network call
         const json=await res.json().catch(()=>({}));
         if(!res.ok||json.ok===false) throw new Error(json.error||'ENGINE_UNAVAILABLE');
         set('s-request','ACCEPTED'); set('s-validation',json.validation||'PASSED'); set('s-decision',json.decision||'APPROVED'); set('s-registry',json.registry_status||'COMMITTED'); set('s-ledger',json.ledger_status||'RECORDED'); set('s-audit',json.audit_status||'TRACEABLE');
