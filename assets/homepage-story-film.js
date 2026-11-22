@@ -1248,7 +1248,6 @@
       activateNativeVideo(stage, video, manifesto);
     }
 
-    video.src = VIDEO_SRC;
     video.addEventListener('loadedmetadata', function () {
       var durationMs = (video.duration || 0) * 1000;
       if (Number.isFinite(durationMs) && durationMs >= MIN_BRIEFING_MS) useVideo();
@@ -1256,9 +1255,19 @@
     });
     video.addEventListener('error', useManifesto);
 
+    // Never set <video src> until HEAD proves the briefing file exists (avoids console 404).
     fetch(VIDEO_SRC, { method: 'HEAD', cache: 'no-store' })
       .then(function (res) {
-        if (!res || !res.ok) useManifesto();
+        if (!res || res.status !== 200) {
+          useManifesto();
+          return;
+        }
+        video.src = VIDEO_SRC;
+        try {
+          video.load();
+        } catch (_) {
+          /* ignore */
+        }
       })
       .catch(function () {
         useManifesto();
