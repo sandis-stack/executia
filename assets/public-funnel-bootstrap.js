@@ -56,12 +56,15 @@
   function sizeCalculatorSummaryTextarea(el) {
     if (!el || el.tagName !== 'TEXTAREA') return;
     el.style.fieldSizing = 'fixed';
-    el.style.height = '0px';
     el.style.overflowY = 'hidden';
+    el.style.height = '0px';
     var next = Math.max(el.scrollHeight, 1);
     el.style.height = next + 'px';
-    if (el.scrollHeight > el.clientHeight) {
-      el.style.height = el.scrollHeight + 'px';
+    var guard = 0;
+    while (el.scrollHeight > el.clientHeight + 1 && guard < 6) {
+      next = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+      el.style.height = next + 'px';
+      guard += 1;
     }
   }
 

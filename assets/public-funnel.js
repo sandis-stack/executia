@@ -431,12 +431,16 @@ export function sizeCalculatorSummaryTextarea(el) {
   if (!el || el.tagName !== 'TEXTAREA') return;
   // Chromium field-sizing:content can lock a short height; force measurable scrollHeight.
   el.style.fieldSizing = 'fixed';
-  el.style.height = '0px';
   el.style.overflowY = 'hidden';
-  const next = Math.max(el.scrollHeight, 1);
+  el.style.height = '0px';
+  // border-box: height includes padding/border, so raw scrollHeight alone leaves ~2px clip.
+  let next = Math.max(el.scrollHeight, 1);
   el.style.height = `${next}px`;
-  if (el.scrollHeight > el.clientHeight) {
-    el.style.height = `${el.scrollHeight}px`;
+  let guard = 0;
+  while (el.scrollHeight > el.clientHeight + 1 && guard < 6) {
+    next = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+    el.style.height = `${next}px`;
+    guard += 1;
   }
 }
 

@@ -21,6 +21,7 @@ test('X1: CSS field-sizing content + no y-scroll; sizing helper exported', () =>
     style: { height: '', fieldSizing: '', overflowY: '' },
     scrollHeight: 48,
     clientHeight: 48,
+    offsetHeight: 50,
   };
   sizeCalculatorSummaryTextarea(el);
   assert.equal(el.style.fieldSizing, 'fixed');

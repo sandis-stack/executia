@@ -597,7 +597,7 @@ textarea#calculator-summary.input{
   min-height:0 !important;
   max-height:none;
   height:auto;
-  padding:6px 16px;
+  padding:2px 16px;
   line-height:1.35;
   width:100%;
   box-sizing:border-box;
