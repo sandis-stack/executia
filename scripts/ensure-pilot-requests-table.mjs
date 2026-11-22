@@ -33,14 +33,22 @@ const DDL = `CREATE TABLE IF NOT EXISTS pilot_requests (
   volume text,
   calculator_summary text,
   email_status text,
-  user_agent_hash text
+  user_agent_hash text,
+  pilot_started_at timestamptz
 )`;
+
+const DDL_PILOT_STARTED = `ALTER TABLE pilot_requests ADD COLUMN IF NOT EXISTS pilot_started_at timestamptz`;
 
 const sql = neon(url);
 try {
-  if (typeof sql.query === 'function') await sql.query(DDL);
-  else await sql([DDL]);
-  console.log('OK: pilot_requests ensured (CREATE TABLE IF NOT EXISTS)');
+  if (typeof sql.query === 'function') {
+    await sql.query(DDL);
+    await sql.query(DDL_PILOT_STARTED);
+  } else {
+    await sql([DDL]);
+    await sql([DDL_PILOT_STARTED]);
+  }
+  console.log('OK: pilot_requests ensured (CREATE TABLE IF NOT EXISTS + pilot_started_at)');
 } catch (e) {
   console.error('FAILED:', e?.message || e);
   process.exit(1);

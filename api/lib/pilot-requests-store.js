@@ -17,8 +17,12 @@ const DDL = `CREATE TABLE IF NOT EXISTS pilot_requests (
   volume text,
   calculator_summary text,
   email_status text,
-  user_agent_hash text
+  user_agent_hash text,
+  pilot_started_at timestamptz
 )`;
+
+/** BACKLOG-714 H3 — idempotent add for DBs created before the column existed. */
+const DDL_PILOT_STARTED = `ALTER TABLE pilot_requests ADD COLUMN IF NOT EXISTS pilot_started_at timestamptz`;
 
 let schemaReady = false;
 
@@ -83,8 +87,10 @@ async function ensureSchema() {
   try {
     if (typeof sql.query === 'function') {
       await sql.query(DDL);
+      await sql.query(DDL_PILOT_STARTED);
     } else {
       await sql([DDL]);
+      await sql([DDL_PILOT_STARTED]);
     }
     schemaReady = true;
     return { ok: true };

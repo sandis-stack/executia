@@ -132,6 +132,11 @@
       try{
         const res=await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
         const json=await res.json().catch(()=>({}));
+        // BACKLOG-714 H4 — distinct 413 copy; keep typed text (no reset).
+        if(res.status===413||json.error==='PAYLOAD_TOO_LARGE'){
+          msg.textContent='Your message is too long. Please shorten it and send again.'; msg.className='form-msg error';
+          return;
+        }
         if(!res.ok||json.ok===false) throw new Error(json.error||'REQUEST_FAILED');
         // BACKLOG-570 — success only when API ok (email sent).
         msg.textContent='Request received. We will reply in writing within 48 hours.'; msg.className='form-msg success'; req.reset();
