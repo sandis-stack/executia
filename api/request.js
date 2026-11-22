@@ -93,10 +93,19 @@ function headerGet(req, name) {
 }
 
 function calculatorSummaryFromBody(b) {
-  const raw = b.calculator_summary ?? b.calculatorMeta ?? b.calculator_meta ?? "";
+  // BACKLOG-666 F2 — prefer visitor-edited display line; else calculatorMeta.
+  const display = b.calculatorSummaryDisplay ?? b.calculator_summary_display;
+  const raw =
+    (typeof display === "string" && display.trim()
+      ? display
+      : null) ??
+    b.calculator_summary ??
+    b.calculatorMeta ??
+    b.calculator_meta ??
+    "";
   if (raw == null) return null;
   const s = typeof raw === "string" ? raw.trim() : JSON.stringify(raw);
-  return s ? s.slice(0, 8000) : null;
+  return s ? s.slice(0, 500) : null;
 }
 
 /** BACKLOG-665 N2 — granular email_status for stored rows + API. */
@@ -129,16 +138,8 @@ export default async function handler(req, res) {
       return json(res, 413, { ok: false, error: "PAYLOAD_TOO_LARGE" });
     }
 
-    // BACKLOG-665 N3 — hidden honeypot; filled ⇒ 200, no store, no email.
-    const honeypot = clean(b.website || b.company_url || b.honeypot);
-    if (honeypot) {
-      return json(res, 200, {
-        ok: true,
-        status: "REQUEST_RECEIVED",
-        stored: false,
-        email_status: "skipped",
-      });
-    }
+    // BACKLOG-666 F1 — honeypot hp_ref (not "website"); filled ⇒ store spam_suspect, no email, 200.
+    const honeypot = clean(b.hp_ref || b.honeypot || b.website || b.company_url);
 
     const organization = clean(b.organization || b.company);
     const operator     = clean(b.operator     || b.name);
@@ -147,6 +148,31 @@ export default async function handler(req, res) {
     const context      = clean(b.context      || b.message);
     const outcome      = clean(b.outcome      || b.value || "Not specified");
     const calcSummary  = calculatorSummaryFromBody(b);
+
+    if (honeypot) {
+      const spamId = newRequestId();
+      const spamSource = clean(b.source) || "executia.io/request";
+      const spamStored = await pilotStore.insert({
+        id: spamId,
+        source: spamSource,
+        company: organization || null,
+        name: operator || null,
+        email: email || null,
+        process: sector || null,
+        message: context || null,
+        volume: outcome || null,
+        calculator_summary: calcSummary,
+        email_status: "spam_suspect",
+        user_agent_hash: hashUserAgent(headerGet(req, "user-agent")),
+      });
+      return json(res, 200, {
+        ok: true,
+        status: "REQUEST_RECEIVED",
+        stored: Boolean(spamStored?.ok),
+        email_status: "spam_suspect",
+        requestId: spamStored?.ok ? spamId : undefined,
+      });
+    }
 
     if (!organization || !operator || !email || !context)
       return json(res, 400, { ok:false, error:"MISSING_REQUIRED_FIELDS" });

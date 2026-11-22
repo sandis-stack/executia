@@ -42,23 +42,28 @@ function runHandler(handlerFn, { method, body, headers }) {
   });
 }
 
-test('N3 honeypot field present on pilot + request forms', () => {
-  assert.match(read('pilot.html'), /name="website"/);
-  assert.match(read('request.html'), /name="website"/);
+test('N3 honeypot field present on pilot + request forms (BACKLOG-666 hp_ref)', () => {
+  assert.match(read('pilot.html'), /name="hp_ref"/);
+  assert.match(read('request.html'), /name="hp_ref"/);
+  assert.doesNotMatch(read('pilot.html'), /name="website"/);
+  assert.doesNotMatch(read('request.html'), /name="website"/);
   assert.match(read('pilot.html'), /pf-honeypot/);
+  assert.match(read('pilot.html'), /Leave this field empty/);
 });
 
-test('N3: filled honeypot → 200 no store no email', async () => {
+test('N3/F1: filled honeypot → 200 store spam_suspect no email', async () => {
   const prevKey = process.env.RESEND_API_KEY;
   const prevFetch = globalThis.fetch;
   process.env.RESEND_API_KEY = 'test-key';
   let inserts = 0;
+  let lastRow = null;
   let fetchCalls = 0;
   usePilotStoreForTests({
     ensureSchema: async () => ({ ok: true }),
-    insert: async () => {
+    insert: async (row) => {
       inserts += 1;
-      return { ok: true, id: 'x' };
+      lastRow = row;
+      return { ok: true, id: row.id || 'x' };
     },
     updateEmailStatus: async () => ({ ok: true }),
     databaseUrlPresent: () => true,
@@ -70,12 +75,14 @@ test('N3: filled honeypot → 200 no store no email', async () => {
   try {
     const out = await runHandler(handler, {
       method: 'POST',
-      body: { ...BODY, website: 'http://spam.example' },
+      body: { ...BODY, hp_ref: 'http://spam.example' },
     });
     assert.equal(out.status, 200);
     assert.equal(out.json.ok, true);
-    assert.equal(out.json.stored, false);
-    assert.equal(inserts, 0);
+    assert.equal(out.json.stored, true);
+    assert.equal(out.json.email_status, 'spam_suspect');
+    assert.equal(inserts, 1);
+    assert.equal(lastRow.email_status, 'spam_suspect');
     assert.equal(fetchCalls, 0);
   } finally {
     resetPilotStoreForTests();
