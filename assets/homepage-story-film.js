@@ -1255,23 +1255,29 @@
     });
     video.addEventListener('error', useManifesto);
 
-    // Never set <video src> until HEAD proves the briefing file exists (avoids console 404).
-    fetch(VIDEO_SRC, { method: 'HEAD', cache: 'no-store' })
-      .then(function (res) {
-        if (!res || res.status !== 200) {
+    // Opt-in only: data-briefing-mp4 must name the file. Absent ⇒ manifesto, zero network 404s
+    // (a HEAD to a missing mp4 still logs Failed to load resource in Chromium).
+    var briefingMp4 = (video.getAttribute('data-briefing-mp4') || '').trim() || null;
+    if (!briefingMp4) {
+      useManifesto();
+    } else {
+      fetch(briefingMp4, { method: 'HEAD', cache: 'no-store' })
+        .then(function (res) {
+          if (!res || res.status !== 200) {
+            useManifesto();
+            return;
+          }
+          video.src = briefingMp4;
+          try {
+            video.load();
+          } catch (_) {
+            /* ignore */
+          }
+        })
+        .catch(function () {
           useManifesto();
-          return;
-        }
-        video.src = VIDEO_SRC;
-        try {
-          video.load();
-        } catch (_) {
-          /* ignore */
-        }
-      })
-      .catch(function () {
-        useManifesto();
-      });
+        });
+    }
 
     window.setTimeout(function () {
       if (!settled) useManifesto();

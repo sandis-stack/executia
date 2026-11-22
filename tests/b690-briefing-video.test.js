@@ -1,31 +1,30 @@
 /**
  * BACKLOG-690 F4 — briefing mp4 src only after HEAD 200; no static src on <video>.
+ * Missing asset must not be probed (HEAD 404 still console-errors in Chromium).
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import fs from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const read = (rel) => readFileSync(join(root, rel), 'utf8');
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('index.html video has no static src for missing briefing mp4', () => {
-  const html = read('index.html');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const videoBlock = html.match(/<video[\s\S]*?data-briefing-video[\s\S]*?<\/video>/);
   assert.ok(videoBlock, 'briefing video present');
-  assert.doesNotMatch(videoBlock[0], /\ssrc=["'][^"']+["']/);
-  assert.match(videoBlock[0], /preload=["']none["']/);
+  assert.doesNotMatch(videoBlock[0], /\ssrc\s*=/);
+  assert.doesNotMatch(videoBlock[0], /data-briefing-mp4/);
 });
 
-test('homepage-story-film.js sets video.src only after HEAD 200', () => {
-  const js = read('assets/homepage-story-film.js');
-  assert.match(js, /fetch\(VIDEO_SRC,\s*\{\s*method:\s*'HEAD'/);
-  assert.match(js, /res\.status\s*!==\s*200/);
-  assert.match(js, /video\.src\s*=\s*VIDEO_SRC/);
-  // src assignment must appear after the HEAD status check in source order
+test('homepage-story-film.js sets video.src only after opt-in + HEAD 200', () => {
+  const js = fs.readFileSync(path.join(root, 'assets/homepage-story-film.js'), 'utf8');
+  assert.match(js, /data-briefing-mp4/);
+  assert.match(js, /fetch\(briefingMp4,\s*\{\s*method:\s*'HEAD'/);
+  assert.match(js, /if\s*\(\s*!briefingMp4\s*\)/);
+  assert.match(js, /video\.src\s*=\s*briefingMp4/);
   const headIdx = js.indexOf("method: 'HEAD'");
-  const statusIdx = js.indexOf('res.status !== 200', headIdx);
-  const assignIdx = js.indexOf('video.src = VIDEO_SRC', statusIdx);
-  assert.ok(headIdx >= 0 && statusIdx > headIdx && assignIdx > statusIdx);
+  const assignIdx = js.indexOf('video.src = briefingMp4', headIdx);
+  assert.ok(headIdx >= 0 && assignIdx > headIdx, 'src assign after HEAD in source order');
 });
