@@ -269,33 +269,55 @@ a{color:inherit;text-decoration:none}
 .entry-footer-legal a{color:inherit;text-decoration:none}
 .entry-footer-legal a:hover{color:#0f2d4a}
 @media (max-width:767px){
-  /* BACKLOG-666 F3 — 375 footer ≤300px; links = 2 inline wrapped rows. */
+  /* BACKLOG-671 — 375 footer: equal link gaps, shared left edge, ≤300px. */
   .entry-footer-inner--compact{
     grid-template-columns:1fr;
     grid-template-areas:
       "brand"
       "links"
       "legal";
-    gap:.45rem;
+    gap:.55rem;
     padding:.85rem 0 .75rem;
     max-height:300px;
+    /* Same content inset as brand mark / links / © (no 40 vs 44 drift). */
+    width:min(1120px,calc(100% - 40px));
+    padding-left:0;
+    padding-right:0;
+    margin-left:20px;
+    margin-right:20px;
+    box-sizing:border-box;
   }
-  .entry-footer-brand-block{gap:.35rem}
+  .entry-footer-brand-block{
+    gap:.35rem;
+    margin:0;
+    padding:0;
+  }
   .entry-footer-standard{margin:.1rem 0 0}
   .entry-footer-model{margin:.05rem 0 0}
   .entry-footer-nav--inline{
     justify-content:flex-start;
+    align-content:flex-start;
     display:flex;
     flex-direction:row;
     flex-wrap:wrap;
-    gap:.1rem .7rem;
+    /* ≥8px row, ≥16px column — LinkedIn stays in the wrap flow, not orphaned. */
+    gap:8px 16px;
     max-width:100%;
+    margin:0;
+    padding:0;
   }
   .entry-footer-nav--inline a{
     font-size:.6875rem;
     line-height:1.35;
+    margin:0;
+    padding:0;
   }
-  .entry-footer-legal{font-size:.625rem;line-height:1.35}
+  .entry-footer-legal{
+    font-size:.625rem;
+    line-height:1.35;
+    margin:0;
+    padding:0;
+  }
 }
 
 /* Minimal legal footer — Contact destination page only */
@@ -489,8 +511,20 @@ body[data-page="contact"] .contact-linkedin:hover{
   .menu-toggle{width:44px;height:44px}
   .pill-btn,
   .header-cta .pill-btn{min-height:44px}
-  .entry-footer-nav{gap:0}
-  .entry-footer-nav a,
+  /* BACKLOG-671 — keep equal gaps on compact inline footer (do not force gap:0 / 44×44). */
+  .entry-footer-nav.entry-footer-nav--inline{
+    gap:8px 16px;
+  }
+  .entry-footer-nav.entry-footer-nav--inline a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:44px;
+    min-width:0;
+    padding:0;
+  }
+  .entry-footer-nav:not(.entry-footer-nav--inline){gap:0}
+  .entry-footer-nav:not(.entry-footer-nav--inline) a,
   .legal-footer-nav a,
   .legal-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 }
