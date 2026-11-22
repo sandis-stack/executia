@@ -1,5 +1,5 @@
 /**
- * BACKLOG-671 — 375 footer link gaps + shared left edge.
+ * BACKLOG-671 — 375 footer shared left edge + wrap; gap model updated in #678.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,11 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(ROOT, 'assets/app.css'), 'utf8');
 
-test('BACKLOG-671 mobile footer: gap ≥8px row / ≥16px col; shared inset', () => {
-  assert.match(
-    css,
-    /@media \(max-width:767px\)[\s\S]*?\.entry-footer-nav--inline\{[^}]*gap:\s*8px 16px/s,
-  );
+test('BACKLOG-671 mobile footer: shared inset + max height', () => {
   assert.match(
     css,
     /@media \(max-width:767px\)[\s\S]*?\.entry-footer-inner--compact\{[^}]*margin-left:\s*20px/s,
@@ -25,14 +21,14 @@ test('BACKLOG-671 mobile footer: gap ≥8px row / ≥16px col; shared inset', ()
   );
 });
 
-test('BACKLOG-671 touch media keeps inline footer gaps (no gap:0 override)', () => {
+test('BACKLOG-671→678 touch media: exclusive padding hits (gap:0)', () => {
   assert.match(
     css,
-    /@media \(max-width:860px\)[\s\S]*?\.entry-footer-nav\.entry-footer-nav--inline\{[^}]*gap:\s*8px 16px/s,
+    /@media \(max-width:860px\)[\s\S]*?\.entry-footer-nav\.entry-footer-nav--inline\{[^}]*gap:\s*0/s,
   );
   assert.match(
     css,
-    /@media \(max-width:860px\)[\s\S]*?\.entry-footer-nav\.entry-footer-nav--inline a\{[^}]*min-width:\s*0/s,
+    /@media \(max-width:860px\)[\s\S]*?\.entry-footer-nav\.entry-footer-nav--inline a\{[^}]*min-width:\s*24px/s,
   );
 });
 
