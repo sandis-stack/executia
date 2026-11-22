@@ -578,11 +578,19 @@ body[data-page="pilot"] #pf-heading{
   background-size:12px 8px;
 }
 
-/* BACKLOG-660 — editable calculator summary line */
+/* BACKLOG-660 / #724 W3 — editable calculator summary; wrap full line at phone widths */
 .evc-calc-summary .input,
 #calculator-summary.input{
   margin:0;
   font-size:14px;
   font-weight:500;
   color:var(--ink);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  resize:vertical;
+  min-height:2.6em;
+  line-height:1.35;
+  width:100%;
+  box-sizing:border-box;
 }

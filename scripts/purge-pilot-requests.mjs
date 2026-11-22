@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * BACKLOG-714 H3 — purge pilot_requests older than 24 months with no pilot_started_at.
- * Default: --dry-run (prints count only; never prints row contents).
- * Apply: --apply
+ * BACKLOG-724 W4 — purge pilot_requests older than 24 months with no pilot_started_at.
+ * Default dry-run: strictly read-only (no ALTER). Missing column → message + exit 2.
+ * --apply: DELETE and print the DELETE's own row count.
+ * DDL for pilot_started_at lives in ensure-pilot-requests-table.mjs only.
  * Not wired into vercel.json cron (PO push-pack item).
  *
  * Usage:
@@ -13,7 +14,33 @@
  * Never prints connection strings or row PII.
  */
 import { neon } from '@neondatabase/serverless';
+import { pathToFileURL } from 'node:url';
 
+/** Pure predicate shared with behaviour tests (exact-24-month boundary: kept). */
+export function shouldPurgePilotRequest(row, nowMs) {
+  const created = Date.parse(row.created_at);
+  if (!Number.isFinite(created)) return false;
+  if (row.pilot_started_at != null && String(row.pilot_started_at).trim() !== '') return false;
+  const boundary = addMonths(nowMs, -24);
+  // Exact 24-month boundary kept (created_at === boundary → not older → keep).
+  return created < boundary;
+}
+
+function addMonths(ms, months) {
+  const d = new Date(ms);
+  const day = d.getUTCDate();
+  d.setUTCMonth(d.getUTCMonth() + months);
+  if (d.getUTCDate() < day) d.setUTCDate(0);
+  return d.getTime();
+}
+
+const isMain =
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === import.meta.url;
+
+if (!isMain) {
+  // Imported for unit tests — do not touch DB / exit.
+} else {
 const url = (
   process.env.WEBSITE_DATABASE_DATABASE_URL ||
   process.env.WEBSITE_DATABASE_URL ||
@@ -40,43 +67,60 @@ const COUNT_SQL = nowIso
        AND pilot_started_at IS NULL`;
 
 const DELETE_SQL = nowIso
-  ? `DELETE FROM pilot_requests
-     WHERE created_at < ($1::timestamptz - interval '24 months')
-       AND pilot_started_at IS NULL`
-  : `DELETE FROM pilot_requests
-     WHERE created_at < (now() - interval '24 months')
-       AND pilot_started_at IS NULL`;
+  ? `WITH deleted AS (
+       DELETE FROM pilot_requests
+       WHERE created_at < ($1::timestamptz - interval '24 months')
+         AND pilot_started_at IS NULL
+       RETURNING 1
+     ) SELECT count(*)::int AS n FROM deleted`
+  : `WITH deleted AS (
+       DELETE FROM pilot_requests
+       WHERE created_at < (now() - interval '24 months')
+         AND pilot_started_at IS NULL
+       RETURNING 1
+     ) SELECT count(*)::int AS n FROM deleted`;
 
 async function run(q, params) {
   if (typeof sql.query === 'function') {
     return params ? sql.query(q, params) : sql.query(q);
   }
-  // neon tagged template fallback — not used for dynamic SQL here
   throw new Error('NEON_QUERY_API_REQUIRED');
 }
 
+async function columnExists() {
+  const res = await run(
+    `SELECT 1 AS ok FROM information_schema.columns
+     WHERE table_name = 'pilot_requests' AND column_name = 'pilot_started_at'
+     LIMIT 1`,
+  );
+  const rows = Array.isArray(res) ? res : res?.rows || [];
+  return rows.length > 0;
+}
+
 try {
-  // Ensure column exists (idempotent).
-  if (typeof sql.query === 'function') {
-    await sql.query(
-      'ALTER TABLE pilot_requests ADD COLUMN IF NOT EXISTS pilot_started_at timestamptz',
+  // BACKLOG-724 W4 — dry-run and apply are read-only for schema; never ALTER here.
+  if (!(await columnExists())) {
+    console.error(
+      'MISSING_COLUMN: pilot_started_at — run scripts/ensure-pilot-requests-table.mjs first',
     );
+    process.exit(2);
   }
 
-  const countRes = nowIso ? await run(COUNT_SQL, [nowIso]) : await run(COUNT_SQL);
-  const rows = Array.isArray(countRes) ? countRes : countRes?.rows || [];
-  const n = Number(rows[0]?.n ?? rows[0]?.count ?? 0);
-
   if (dryRun) {
+    const countRes = nowIso ? await run(COUNT_SQL, [nowIso]) : await run(COUNT_SQL);
+    const rows = Array.isArray(countRes) ? countRes : countRes?.rows || [];
+    const n = Number(rows[0]?.n ?? rows[0]?.count ?? 0);
     console.log(`DRY_RUN count=${n} (no deletes; pass --apply to delete)`);
     process.exit(0);
   }
 
-  if (nowIso) await run(DELETE_SQL, [nowIso]);
-  else await run(DELETE_SQL);
-  console.log(`APPLIED deleted=${n}`);
+  const delRes = nowIso ? await run(DELETE_SQL, [nowIso]) : await run(DELETE_SQL);
+  const delRows = Array.isArray(delRes) ? delRes : delRes?.rows || [];
+  const deleted = Number(delRows[0]?.n ?? delRows[0]?.count ?? 0);
+  console.log(`APPLIED deleted=${deleted}`);
   process.exit(0);
 } catch (e) {
   console.error('FAILED:', e?.message || e);
   process.exit(1);
 }
+} // isMain

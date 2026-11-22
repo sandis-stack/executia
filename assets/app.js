@@ -130,7 +130,14 @@
       msg.textContent='Sending…'; msg.className='form-msg';
       const payload=Object.fromEntries(new FormData(req));
       try{
-        const res=await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        // BACKLOG-724 W5 — UTF-8 byte length of JSON; >16384 → 413 copy without a request.
+        // maxlength=14000 is a character cap (stops most oversize); byte check catches multi-byte (e.g. ø).
+        const body=JSON.stringify(payload);
+        if(new TextEncoder().encode(body).length>16384){
+          msg.textContent='Your message is too long. Please shorten it and send again.'; msg.className='form-msg error';
+          return;
+        }
+        const res=await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body});
         const json=await res.json().catch(()=>({}));
         // BACKLOG-714 H4 — distinct 413 copy; keep typed text (no reset).
         if(res.status===413||json.error==='PAYLOAD_TOO_LARGE'){
