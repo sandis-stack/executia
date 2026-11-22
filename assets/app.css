@@ -511,17 +511,30 @@ body[data-page="contact"] .contact-linkedin:hover{
   .menu-toggle{width:44px;height:44px}
   .pill-btn,
   .header-cta .pill-btn{min-height:44px}
-  /* BACKLOG-671 — keep equal gaps on compact inline footer (do not force gap:0 / 44×44). */
+  /* BACKLOG-675 — text-row gap 8–12px; 44px tap via ::before hit area (not min-height). */
   .entry-footer-nav.entry-footer-nav--inline{
     gap:8px 16px;
   }
   .entry-footer-nav.entry-footer-nav--inline a{
+    position:relative;
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    min-height:44px;
+    min-height:0;
     min-width:0;
     padding:0;
+    line-height:1.35;
+    z-index:0;
+  }
+  .entry-footer-nav.entry-footer-nav--inline a::before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:max(100%,44px);
+    height:max(100%,44px);
+    transform:translate(-50%,-50%);
+    z-index:-1;
   }
   .entry-footer-nav:not(.entry-footer-nav--inline){gap:0}
   .entry-footer-nav:not(.entry-footer-nav--inline) a,
