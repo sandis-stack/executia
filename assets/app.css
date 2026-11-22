@@ -300,17 +300,20 @@ a{color:inherit;text-decoration:none}
     display:flex;
     flex-direction:row;
     flex-wrap:wrap;
-    /* ≥8px row, ≥16px column — LinkedIn stays in the wrap flow, not orphaned. */
-    gap:8px 16px;
+    /* BACKLOG-678 — gap via link padding (see ≤860 exclusive hit rules). */
+    gap:0;
     max-width:100%;
     margin:0;
     padding:0;
   }
   .entry-footer-nav--inline a{
     font-size:.6875rem;
-    line-height:1.35;
+    line-height:16px;
     margin:0;
-    padding:0;
+    padding:4px 8px;
+    min-height:24px;
+    min-width:24px;
+    box-sizing:border-box;
   }
   .entry-footer-legal{
     font-size:.625rem;
@@ -511,30 +514,34 @@ body[data-page="contact"] .contact-linkedin:hover{
   .menu-toggle{width:44px;height:44px}
   .pill-btn,
   .header-cta .pill-btn{min-height:44px}
-  /* BACKLOG-675 — text-row gap 8–12px; 44px tap via ::before hit area (not min-height). */
+  /*
+   * BACKLOG-678 — exclusive tap targets (WCAG 2.2 AA ≥24×24).
+   * gap:0 + padding = half of the visible text gaps (row 8 → 4+4, col 16 → 8+8).
+   * Hit boxes are the <a> padding boxes themselves (abut, never overlap).
+   * line-height 16px → text pitch 16+8=24.
+   */
   .entry-footer-nav.entry-footer-nav--inline{
-    gap:8px 16px;
+    gap:0;
+    /* Cancel first/last horizontal padding so link text shares left edge 20. */
+    margin-left:-8px;
+    margin-right:-8px;
+    width:calc(100% + 16px);
+    max-width:none;
   }
   .entry-footer-nav.entry-footer-nav--inline a{
     position:relative;
     display:inline-flex;
     align-items:center;
     justify-content:center;
-    min-height:0;
-    min-width:0;
-    padding:0;
-    line-height:1.35;
-    z-index:0;
+    min-height:24px;
+    min-width:24px;
+    padding:4px 8px;
+    line-height:16px;
+    box-sizing:border-box;
   }
-  .entry-footer-nav.entry-footer-nav--inline a::before{
-    content:"";
-    position:absolute;
-    left:50%;
-    top:50%;
-    width:max(100%,44px);
-    height:max(100%,44px);
-    transform:translate(-50%,-50%);
-    z-index:-1;
+  .entry-footer-nav.entry-footer-nav--inline a::before,
+  .entry-footer-nav.entry-footer-nav--inline a::after{
+    content:none;
   }
   .entry-footer-nav:not(.entry-footer-nav--inline){gap:0}
   .entry-footer-nav:not(.entry-footer-nav--inline) a,
