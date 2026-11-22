@@ -18,10 +18,12 @@ test('X1: CSS field-sizing content + no y-scroll; sizing helper exported', () =>
   sizeCalculatorSummaryTextarea({ tagName: 'INPUT' });
   const el = {
     tagName: 'TEXTAREA',
-    style: { height: '' },
+    style: { height: '', fieldSizing: '', overflowY: '' },
     scrollHeight: 48,
+    clientHeight: 48,
   };
   sizeCalculatorSummaryTextarea(el);
+  assert.equal(el.style.fieldSizing, 'fixed');
   assert.equal(el.style.height, '48px');
 });
 

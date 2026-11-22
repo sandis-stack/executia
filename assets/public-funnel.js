@@ -411,6 +411,8 @@ export function prefillRequestForm(form) {
       if (summary.tagName === 'INPUT' || summary.tagName === 'TEXTAREA') {
         summary.value = line;
         sizeCalculatorSummaryTextarea(summary);
+        // Second pass after layout/fonts so wrap height is final (BACKLOG-731 X1).
+        requestAnimationFrame(() => sizeCalculatorSummaryTextarea(summary));
         summary.oninput = () => {
           if (meta) meta.value = summary.value;
           sizeCalculatorSummaryTextarea(summary);
@@ -427,8 +429,15 @@ export function prefillRequestForm(form) {
 /** BACKLOG-731 X1 — textarea height = scrollHeight (field-sizing:content fallback). */
 export function sizeCalculatorSummaryTextarea(el) {
   if (!el || el.tagName !== 'TEXTAREA') return;
-  el.style.height = 'auto';
-  el.style.height = `${el.scrollHeight}px`;
+  // Chromium field-sizing:content can lock a short height; force measurable scrollHeight.
+  el.style.fieldSizing = 'fixed';
+  el.style.height = '0px';
+  el.style.overflowY = 'hidden';
+  const next = Math.max(el.scrollHeight, 1);
+  el.style.height = `${next}px`;
+  if (el.scrollHeight > el.clientHeight) {
+    el.style.height = `${el.scrollHeight}px`;
+  }
 }
 
 export function initPublicFunnelIntegration() {

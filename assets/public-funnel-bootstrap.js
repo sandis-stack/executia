@@ -55,8 +55,14 @@
   /** BACKLOG-731 X1 — height follows content (no inner scroll). */
   function sizeCalculatorSummaryTextarea(el) {
     if (!el || el.tagName !== 'TEXTAREA') return;
-    el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
+    el.style.fieldSizing = 'fixed';
+    el.style.height = '0px';
+    el.style.overflowY = 'hidden';
+    var next = Math.max(el.scrollHeight, 1);
+    el.style.height = next + 'px';
+    if (el.scrollHeight > el.clientHeight) {
+      el.style.height = el.scrollHeight + 'px';
+    }
   }
 
   /** BACKLOG-660 — editable summary input + hidden meta; never HTML from URL/session. */
@@ -69,6 +75,9 @@
       if (summary.tagName === 'INPUT' || summary.tagName === 'TEXTAREA') {
         summary.value = line;
         sizeCalculatorSummaryTextarea(summary);
+        requestAnimationFrame(function () {
+          sizeCalculatorSummaryTextarea(summary);
+        });
         summary.oninput = function () {
           if (meta) meta.value = summary.value;
           sizeCalculatorSummaryTextarea(summary);
