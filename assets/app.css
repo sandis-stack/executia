@@ -350,10 +350,6 @@ body > .main{
     min-width:24px;
     box-sizing:border-box;
   }
-  /* BACKLOG-740 K1 — tagline left = links-row left: drop first-link left pad (gap stays via padding). */
-  .entry-footer-nav--inline a:first-child{
-    padding-left:0 !important;
-  }
   .entry-footer-legal{
     font-size:.625rem;
     line-height:1.35;
