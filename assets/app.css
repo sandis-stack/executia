@@ -220,9 +220,11 @@ body > .main{
   display:block;
   width:22px;
   height:22px;
+  aspect-ratio:1 / 1;
   margin:0;
   flex:0 0 auto;
   color:#0f2d4a;
+  /* BACKLOG-747 R3 — explicit box so lockup cannot reflow CLS on /proof. */
 }
 .entry-footer-brand-text{min-width:0;padding-left:0} /* phone: tagline left = brand-block left = links left */
 .entry-footer-brand{
@@ -249,14 +251,16 @@ body > .main{
   font-size:.6875rem;
   font-weight:400;
   line-height:1.35;
-  color:#94a3b8;
+  /* BACKLOG-747 R2 — raise contrast vs white (was #94a3b8; LH color-contrast). */
+  color:#64748b;
 }
 .entry-footer-ip{
   margin:.4rem 0 0;
   font-size:.6875rem;
   font-weight:400;
   letter-spacing:.04em;
-  color:#94a3b8;
+  /* BACKLOG-747 R2 — match model/legal contrast. */
+  color:#64748b;
 }
 .entry-footer-nav,
 .entry-footer-nav--inline{
@@ -291,7 +295,8 @@ body > .main{
   font-size:.6875rem;
   font-weight:400;
   letter-spacing:.02em;
-  color:#94a3b8;
+  /* BACKLOG-747 R2 — LH color-contrast on legal segs/links. */
+  color:#64748b;
   line-height:1.4;
 }
 .entry-footer-legal-seg{white-space:nowrap;display:inline}
