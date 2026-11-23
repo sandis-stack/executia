@@ -485,3 +485,10 @@
     width: 100%;
   }
 }
+
+/* BACKLOG-747 R3c — /proof main is empty until executive-journey.js injects.
+   Reserve first-paint height (mobile LH 412 CSS px ≈ 760 after inject) so the
+   SSR footer does not move and tip CLS stays ≤ 5153ff4c median. */
+body[data-page="proof"] main.main {
+  min-height: 760px;
+}
