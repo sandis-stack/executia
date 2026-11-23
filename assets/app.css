@@ -657,8 +657,6 @@ textarea#calculator-summary.input{
   width:100%;
   box-sizing:border-box;
 }
-/* base nowrap kept above; phone wrap rules live in @media (max-width:767px) */
-.entry-footer-legal-seg{
-  white-space:nowrap;
-  display:inline;
-}
+/* BACKLOG-744: do not re-assert nowrap/inline here — it overrides the
+ * @media (max-width:767px) Q1 phone rules (display:block; white-space:normal;
+ * ::before content:none). Base rule remains at .entry-footer-legal-seg above. */
