@@ -362,15 +362,19 @@ body > .main{
     min-width:0;
     max-width:100%;
   }
-  /* BACKLOG-742 N1 — wrap between legal segments; separator is a breaking run
-   * outside each nowrap seg (· neither starts nor ends a line when a break is taken
-   * after the trailing space). */
+  /* BACKLOG-744 Q1 — phone legal segs stack; no ::before separators (CTO #742 F1).
+   * The · inside seg 1 text ("AS · Org.") stays; desktop ≥768 unchanged. */
   .entry-footer-legal-seg{
-    white-space:nowrap;
+    display:block;
+    white-space:normal;
   }
   .entry-footer-legal-seg--next::before{
-    content:' · ';
-    white-space:normal;
+    content:none;
+  }
+  /* Tagline orphan control (CTO #742) */
+  .entry-footer-standard,
+  .entry-footer-model{
+    text-wrap:pretty;
   }
 }
 
