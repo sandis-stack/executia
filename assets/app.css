@@ -295,6 +295,7 @@ body > .main{
   line-height:1.4;
 }
 .entry-footer-legal-seg{white-space:nowrap;display:inline}
+/* Desktop: keep · glued (no wrap needed at ≥768). Phone overrides in max-width:767. */
 .entry-footer-legal-seg--next::before{
   content:' · ';
   white-space:nowrap;
@@ -304,9 +305,10 @@ body > .main{
 @media (max-width:767px){
   /* BACKLOG-671 — 375 footer: equal link gaps, shared left edge, ≤300px. */
   /* BACKLOG-737 G3 lockup phone: tagline + links share left edge. */
+  /* BACKLOG-742 N1 — minmax(0,1fr) so legal/links min-content cannot grow scrollWidth. */
   .entry-footer-nav--inline{justify-content:flex-start}
   .entry-footer-inner--compact{
-    grid-template-columns:1fr;
+    grid-template-columns:minmax(0,1fr);
     grid-template-areas:
       "brand"
       "links"
@@ -321,6 +323,7 @@ body > .main{
     margin-left:20px;
     margin-right:20px;
     box-sizing:border-box;
+    min-width:0;
   }
   .entry-footer-brand-block{
     gap:.35rem;
@@ -338,6 +341,7 @@ body > .main{
     /* BACKLOG-678 — gap via link padding (see ≤860 exclusive hit rules). */
     gap:0;
     max-width:100%;
+    min-width:0;
     margin:0;
     padding:0;
   }
@@ -355,6 +359,18 @@ body > .main{
     line-height:1.35;
     margin:0;
     padding:0;
+    min-width:0;
+    max-width:100%;
+  }
+  /* BACKLOG-742 N1 — wrap between legal segments; separator is a breaking run
+   * outside each nowrap seg (· neither starts nor ends a line when a break is taken
+   * after the trailing space). */
+  .entry-footer-legal-seg{
+    white-space:nowrap;
+  }
+  .entry-footer-legal-seg--next::before{
+    content:' · ';
+    white-space:normal;
   }
 }
 
@@ -637,6 +653,8 @@ textarea#calculator-summary.input{
   width:100%;
   box-sizing:border-box;
 }
+/* base nowrap kept above; phone wrap rules live in @media (max-width:767px) */
 .entry-footer-legal-seg{
   white-space:nowrap;
+  display:inline;
 }
