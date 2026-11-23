@@ -668,3 +668,9 @@ textarea#calculator-summary.input{
 /* BACKLOG-744: do not re-assert nowrap/inline here — it overrides the
  * @media (max-width:767px) Q1 phone rules (display:block; white-space:normal;
  * ::before content:none). Base rule remains at .entry-footer-legal-seg above. */
+
+/* BACKLOG-759 H2: reserve [data-platform-header] slot before platform-nav.js
+ * injects .site-header (H1 measured: 65px @≤860, 67px @>860). Zero visual
+ * change after mount — slot is replaced by header of equal height. */
+[data-platform-header]{display:block;box-sizing:border-box;min-height:67px}
+@media (max-width:860px){[data-platform-header]{min-height:65px}}
