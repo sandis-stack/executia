@@ -353,9 +353,13 @@
 }
 
 .ej-proof-footnote {
+  /* BACKLOG-792 W-FINAL — reserve 2 lines so Inter swap cannot grow the footnote
+     (1→2 wrap) and shift SECTION.ej-next (E3 sources named SECTION/P/DIV/SPAN). */
   margin: 0.75rem 0 0;
   max-width: 40rem;
   font-size: 0.8125rem;
+  line-height: 1.45;
+  min-height: calc(0.8125rem * 1.45 * 2);
   color: #64748b;
 }
 
