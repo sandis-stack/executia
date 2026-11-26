@@ -33,6 +33,13 @@
   object-fit: contain;
   background: #fff;
 }
+/* D871: never show UA chrome (Chromium injects native controls when JS is off). */
+.site-film-video::-webkit-media-controls,
+.site-film-video::-webkit-media-controls-enclosure,
+.site-film-video::-webkit-media-controls-panel {
+  display: none !important;
+  -webkit-appearance: none;
+}
 /* Control row: directly below the frame, right-aligned, 8 px gap (D848/D870).
  * Height reserved only while JS has revealed the row (D871: [hidden] until then). */
 .site-film-controls {
@@ -43,6 +50,10 @@
   margin-top: 8px;
   min-height: 44px;
   margin-left: auto;
+}
+/* D871 belt: [hidden] must win over display:flex even if a UA omits !important. */
+.site-film-controls[hidden] {
+  display: none !important;
 }
 .site-film-btn {
   box-sizing: border-box;

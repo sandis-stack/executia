@@ -103,6 +103,8 @@ test('D871: site-film.js reveals controls; sound only while playing (no empty sl
   assert.match(js, /soundBtn\.hidden\s*=\s*video\.paused/);
   const css = read('assets/site-film.css');
   assert.match(css, /\.site-film-btn\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
+  assert.match(css, /\.site-film-controls\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
+  assert.match(css, /::-webkit-media-controls/);
   assert.doesNotMatch(css, /is-slot-empty/);
   assert.doesNotMatch(css, /min-width:\s*calc\(44px/);
 });
