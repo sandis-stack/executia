@@ -36,7 +36,7 @@ test('N2/#655 → #888 film slot: one-finance film above the form, poster, no pl
   const html = read('pilot.html');
   assert.match(html, /<section class="section soft pf-film" aria-label="Pilot film">/);
   assert.doesNotMatch(html, /<!--\s*<section class="section soft pf-film"/);
-  assert.match(html, /preload="metadata"/);
+  assert.match(html, /preload="none"/);
   assert.match(html, /\bmuted\b/);
   assert.match(html, /poster="\/assets\/film\/executia-one-double-payment-poster\.jpg"/);
   assert.match(html, /src="\/assets\/film\/executia-one-double-payment-web\.mp4"/);

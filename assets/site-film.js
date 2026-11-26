@@ -7,6 +7,8 @@
  * - reduced motion: poster stays; our Play button starts on tap; no native controls
  * - D870: play/pause is always the right-most control; sound (if present) sits to its left
  *   and appears only while playing — no empty reserved slot
+ * - D890: preload stays "none" until play() resolves; a rejected play (NotAllowedError)
+ *   calls video.load() so the poster art is never replaced by a blank decoded frame
  * Sound is never on without a tap.
  */
 (function () {
@@ -27,6 +29,8 @@
     var soundBtn = root.querySelector('[data-site-film-sound]');
     var userPaused = false;
     var visible = false;
+    var playAllowed = false;
+    var autoplayBlocked = false; // NotAllowedError — wait for a tap, do not retry-loop
 
     // D871 — reveal controls only when JS runs.
     if (controls) controls.hidden = false;
@@ -34,6 +38,9 @@
     // Ensure no native chrome and no autoplay attr leftovers.
     video.removeAttribute('autoplay');
     video.removeAttribute('controls');
+    // D890 — keep poster until a play() actually resolves.
+    video.preload = 'none';
+    video.setAttribute('preload', 'none');
     video.muted = true;
     video.loop = true;
     video.setAttribute('playsinline', '');
@@ -55,20 +62,51 @@
       // D870: sound only while playing (any motion preference); collapse when hidden.
       soundBtn.hidden = video.paused;
     }
+    function restorePoster() {
+      // Reload with preload=none so a blocked/failed play cannot leave a blank frame.
+      playAllowed = false;
+      try { video.pause(); } catch (e) {}
+      try {
+        video.preload = 'none';
+        video.setAttribute('preload', 'none');
+        video.load();
+      } catch (e2) {}
+      syncPlay();
+      syncSoundVisibility();
+    }
     function tryPlay() {
       video.removeAttribute('controls');
+      // Allow the UA to fetch media only when we intentionally play.
+      if (!playAllowed) {
+        video.preload = 'metadata';
+        video.setAttribute('preload', 'metadata');
+      }
       var p = video.play();
-      if (p && typeof p.catch === 'function') p.catch(function () {});
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          playAllowed = true;
+          autoplayBlocked = false;
+        }).catch(function (err) {
+          var name = err && err.name ? err.name : '';
+          // NotAllowedError / AbortError: put the poster back (D890).
+          if (name === 'NotAllowedError' || name === 'AbortError' || !playAllowed) {
+            if (name === 'NotAllowedError') autoplayBlocked = true;
+            restorePoster();
+          }
+        });
+      }
     }
     function maybeAutoplay() {
-      if (mqReduce.matches || userPaused || !visible) return;
-      if (video.paused && video.readyState >= 1) tryPlay();
+      if (mqReduce.matches || userPaused || !visible || autoplayBlocked) return;
+      // D890: with preload=none, readyState stays 0 until tryPlay arms metadata — still try.
+      if (video.paused) tryPlay();
     }
 
     if (playBtn) {
       playBtn.addEventListener('click', function () {
         if (video.paused) {
           userPaused = false;
+          autoplayBlocked = false; // user gesture — retry even after NotAllowedError
           tryPlay();
         } else {
           userPaused = true;
@@ -83,7 +121,7 @@
         if (video.muted || video.volume === 0) {
           video.muted = false;
           video.volume = 1;
-          if (video.paused) { userPaused = false; tryPlay(); }
+          if (video.paused) { userPaused = false; autoplayBlocked = false; tryPlay(); }
         } else {
           video.muted = true;
         }

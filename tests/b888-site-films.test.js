@@ -55,11 +55,12 @@ test('F2 sound button exists only for a file with an audio track', () => {
 });
 
 for (const [page, f] of [['index.html', HOME], ['pilot.html', PILOT]]) {
-  test(`F1/F2 ${page}: muted loop playsinline preload=metadata, NO autoplay/controls/inline-script, one poster, 16:9 attrs`, () => {
+  test(`F1/F2 ${page}: muted loop playsinline preload=none, NO autoplay/controls/inline-script, one poster, 16:9 attrs`, () => {
     const html = read(page);
     const v = html.match(/<video class="site-film-video"[^>]*>/);
     assert.ok(v, 'film video present');
-    for (const attr of ['muted', 'loop', 'playsinline', 'preload="metadata"', 'width="1920"', 'height="1080"', `poster="/assets/film/${f.poster}"`]) {
+    // D890: preload=none until first play() resolves (keeps poster if autoplay blocked)
+    for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"', 'width="1920"', 'height="1080"', `poster="/assets/film/${f.poster}"`]) {
       assert.ok(v[0].includes(attr), `${page}: ${attr}`);
     }
     assert.doesNotMatch(v[0], /\sautoplay\b/);
@@ -143,6 +144,15 @@ test('site-film.js: no markup autoplay; IO ≥15%; reduced-motion → no native 
   assert.doesNotMatch(js, /\.muted\s*=\s*false[\s\S]{0,40}autoplay/);
   const first = js.indexOf('muted = false');
   assert.ok(first > js.indexOf("soundBtn.addEventListener('click'"));
+});
+
+test('D890: preload=none until play resolves; NotAllowedError restores poster via load()', () => {
+  const js = read('assets/site-film.js');
+  assert.match(js, /preload\s*=\s*['"]none['"]/);
+  assert.match(js, /setAttribute\(['"]preload['"],\s*['"]none['"]\)/);
+  assert.match(js, /NotAllowedError/);
+  assert.match(js, /video\.load\(\)/);
+  assert.match(js, /preload\s*=\s*['"]metadata['"]/);
 });
 
 test('F3 vercel.json: video/mp4 + image/jpeg header routes for /assets/film (continue:true, before catch-all routes)', () => {
