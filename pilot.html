@@ -42,12 +42,31 @@
     </div>
   </section>
 
-  <!-- Film slot (BACKLOG-576 N2): real element, hidden until data-film-src is non-empty. -->
-  <section class="section soft pf-film" aria-label="Pilot film" data-film-src="" hidden>
+  <!-- Film slot (BACKLOG-655): sources + poster; shown when data-film-src is non-empty. -->
+  <section class="section soft pf-film" aria-label="Pilot film" data-film-src="/assets/film/executia-pilot-film-v3.2.mp4">
     <div class="wrap">
       <div class="pf-film-frame" data-film-aspect="responsive">
-        <video controls playsinline preload="metadata">
-          <track kind="captions" srclang="en" label="English" default>
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          muted
+          poster="/assets/film/pilot-film-poster-16x9.jpg"
+          data-poster-phone="/assets/film/pilot-film-poster-4x5.jpg"
+          data-poster-desk="/assets/film/pilot-film-poster-16x9.jpg"
+          aria-label="EXECUTIA pilot film, 60 seconds, demonstration scenario"
+        >
+          <source
+            media="(max-width: 767px)"
+            src="/assets/film/executia-pilot-film-v3.2-4x5.mp4"
+            type="video/mp4"
+          >
+          <source
+            media="(min-width: 768px)"
+            src="/assets/film/executia-pilot-film-v3.2.mp4"
+            type="video/mp4"
+          >
+          <!-- BACKLOG-665C: audio is soundtrack/music only (CTO ffprobe); no spoken dialogue → no empty captions track. -->
         </video>
       </div>
     </div>

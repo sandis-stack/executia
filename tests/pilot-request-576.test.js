@@ -32,14 +32,24 @@ test('N1 proof journey CTA is Request a pilot (no Institutional / Request Pilot)
   }
 });
 
-test('N2 film slot is a real hidden element until data-film-src is set', () => {
+test('N2/#655 film slot has sources + poster; no placeholder; no autoplay', () => {
   const html = read('pilot.html');
-  assert.match(html, /<section class="section soft pf-film"[^>]*data-film-src=""[^>]*hidden/);
+  assert.match(html, /<section class="section soft pf-film"[^>]*data-film-src="\/assets\/film\//);
   assert.doesNotMatch(html, /<!--\s*<section class="section soft pf-film"/);
-  assert.match(html, /<video controls playsinline preload="metadata">/);
-  assert.match(html, /<track kind="captions"[^>]*default/);
+  assert.match(html, /preload="metadata"/);
+  assert.match(html, /\bmuted\b/);
+  assert.match(html, /poster="\/assets\/film\/pilot-film-poster-16x9\.jpg"/);
+  assert.match(html, /aria-label="EXECUTIA pilot film, 60 seconds, demonstration scenario"/);
+  assert.match(html, /executia-pilot-film-v3\.2-4x5\.mp4/);
+  assert.match(html, /executia-pilot-film-v3\.2\.mp4/);
+  assert.match(html, /media="\(max-width: 767px\)"/);
+  assert.match(html, /media="\(min-width: 768px\)"/);
+  // BACKLOG-665C — music/soundtrack only → no empty captions track.
+  assert.doesNotMatch(html, /<track\s+kind="captions"/);
+  assert.match(html, /data-poster-phone="\/assets\/film\/pilot-film-poster-4x5\.jpg"/);
   assert.match(html, /pilot-film-slot\.js/);
   assert.doesNotMatch(html, /pf-film-placeholder/);
+  assert.doesNotMatch(html, /\bautoplay\b/);
   const js = read('assets/pilot-film-slot.js');
   assert.match(js, /data-film-src/);
   assert.match(js, /section\.hidden\s*=\s*false/);
