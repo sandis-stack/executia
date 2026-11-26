@@ -88,6 +88,14 @@
  */
 @media (max-width: 1023px) {
   body:has(.site-film-section#film) #hp-funnel-journey {
-    min-height: 44.35rem; /* 709.6px */
+    min-height: 44.35rem; /* 709.6px — post homepage-hero.js @375 */
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  /* Avoid first-paint narrower journey (≈308→362) when JS swaps the stub (D850). */
+  body:has(.site-film-section#film) .hp-monitor-wrap {
+    width: 100%;
+    max-width: 100%;
   }
 }
