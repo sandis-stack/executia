@@ -1,5 +1,8 @@
 /* BACKLOG-888 — site films (homepage + /pilot). Fixed 16:9 box: space is reserved before the video loads.
- * Controls sit in a row BELOW the frame (D848) — never over the picture. */
+ * Controls sit in a row BELOW the frame (D848) — never over the picture.
+ * D870: play/pause is always right-most at the frame edge; sound (if any) sits to its left and
+ *        only while playing — no empty reserved slot.
+ * D871: control row ships with [hidden]; JS reveals it (no-JS = poster only). */
 .site-film-section {
   background: #fff;
   padding: 2rem 0 0;
@@ -30,7 +33,8 @@
   object-fit: contain;
   background: #fff;
 }
-/* Control row: directly below the frame, right-aligned, 8 px gap, reserved 44 px height (D848/D850). */
+/* Control row: directly below the frame, right-aligned, 8 px gap (D848/D870).
+ * Height reserved only while JS has revealed the row (D871: [hidden] until then). */
 .site-film-controls {
   display: flex;
   justify-content: flex-end;
@@ -38,8 +42,6 @@
   gap: 8px;
   margin-top: 8px;
   min-height: 44px;
-  /* Reserve horizontal space for up to two 44×44 buttons so show/hide cannot shift layout. */
-  min-width: calc(44px + 8px + 44px);
   margin-left: auto;
 }
 .site-film-btn {
@@ -57,13 +59,9 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* Prefer visibility over display:none so the reserved row never collapses (CLS).
- * UA [hidden] uses display:none !important — override to keep the 44×44 slot. */
-.site-film-btn[hidden],
-.site-film-btn.is-slot-empty {
-  visibility: hidden;
-  pointer-events: none;
-  display: inline-grid !important;
+/* D870: hidden sound must collapse — no empty 44 px slot to the right of Play. */
+.site-film-btn[hidden] {
+  display: none !important;
 }
 .site-film-btn:hover { background: rgba(11, 21, 32, 0.92); }
 .site-film-btn:focus-visible {

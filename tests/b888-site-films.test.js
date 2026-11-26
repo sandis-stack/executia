@@ -76,9 +76,36 @@ for (const [page, f] of [['index.html', HOME], ['pilot.html', PILOT]]) {
     // D848: controls sibling after frame, not inside it
     const block = html.match(/data-site-film[\s\S]*?<\/div>\s*<\/div>\s*<\/section>/);
     assert.ok(block, 'film block');
-    assert.match(block[0], /site-film-frame[\s\S]*?<\/div>\s*<div class="site-film-controls"/);
+    assert.match(block[0], /site-film-frame[\s\S]*?<\/div>(?:\s|<!--[\s\S]*?-->)*<div class="site-film-controls"/);
+    // D871: control row ships hidden (JS reveals)
+    assert.match(block[0], /<div class="site-film-controls" hidden>/);
   });
 }
+
+test('D870: play is last in control row; sound (if any) precedes it and ships hidden', () => {
+  const index = read('index.html');
+  const pilot = read('pilot.html');
+  const indexCtrls = index.match(/<div class="site-film-controls"[^>]*>[\s\S]*?<\/div>/);
+  assert.ok(indexCtrls);
+  const soundIdx = indexCtrls[0].indexOf('data-site-film-sound');
+  const playIdx = indexCtrls[0].indexOf('data-site-film-play');
+  assert.ok(soundIdx > 0 && playIdx > soundIdx, 'index: sound before play (play right-most)');
+  assert.match(indexCtrls[0], /data-site-film-sound[^>]*\bhidden\b/);
+  const pilotCtrls = pilot.match(/<div class="site-film-controls"[^>]*>[\s\S]*?<\/div>/);
+  assert.ok(pilotCtrls);
+  assert.match(pilotCtrls[0], /data-site-film-play/);
+  assert.doesNotMatch(pilotCtrls[0], /data-site-film-sound/);
+});
+
+test('D871: site-film.js reveals controls; sound only while playing (no empty slot CSS)', () => {
+  const js = read('assets/site-film.js');
+  assert.match(js, /controls\.hidden\s*=\s*false/);
+  assert.match(js, /soundBtn\.hidden\s*=\s*video\.paused/);
+  const css = read('assets/site-film.css');
+  assert.match(css, /\.site-film-btn\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
+  assert.doesNotMatch(css, /is-slot-empty/);
+  assert.doesNotMatch(css, /min-width:\s*calc\(44px/);
+});
 
 test('homepage film sits after the hero; pilot film sits above the request form', () => {
   const h = read('index.html');
