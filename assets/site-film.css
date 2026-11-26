@@ -1,4 +1,5 @@
-/* BACKLOG-888 — site films (homepage + /pilot). Fixed 16:9 box: space is reserved before the video loads. */
+/* BACKLOG-888 — site films (homepage + /pilot). Fixed 16:9 box: space is reserved before the video loads.
+ * Controls sit in a row BELOW the frame (D848) — never over the picture. */
 .site-film-section {
   background: #fff;
   padding: 2rem 0 0;
@@ -25,16 +26,21 @@
   display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
   object-fit: contain;
   background: #fff;
 }
+/* Control row: directly below the frame, right-aligned, 8 px gap, reserved 44 px height (D848/D850). */
 .site-film-controls {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
   display: flex;
+  justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+  margin-top: 8px;
+  min-height: 44px;
+  /* Reserve horizontal space for up to two 44×44 buttons so show/hide cannot shift layout. */
+  min-width: calc(44px + 8px + 44px);
+  margin-left: auto;
 }
 .site-film-btn {
   box-sizing: border-box;
@@ -42,16 +48,24 @@
   place-items: center;
   width: 44px;
   height: 44px;
+  flex: 0 0 44px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(11, 21, 32, 0.18);
   border-radius: 50%;
-  background: rgba(11, 21, 32, 0.72);
+  background: rgba(11, 21, 32, 0.84);
   color: #fff;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.site-film-btn[hidden] { display: none; }
-.site-film-btn:hover { background: rgba(11, 21, 32, 0.88); }
+/* Prefer visibility over display:none so the reserved row never collapses (CLS).
+ * UA [hidden] uses display:none !important — override to keep the 44×44 slot. */
+.site-film-btn[hidden],
+.site-film-btn.is-slot-empty {
+  visibility: hidden;
+  pointer-events: none;
+  display: inline-grid !important;
+}
+.site-film-btn:hover { background: rgba(11, 21, 32, 0.92); }
 .site-film-btn:focus-visible {
   outline: 3px solid #008c9c;
   outline-offset: 2px;
@@ -65,6 +79,15 @@
 .site-film-btn[data-state="sound-on"] .i-on,
 .site-film-btn[data-state="playing"] .i-pause,
 .site-film-btn[data-state="paused"] .i-play { display: block; }
-@media (max-width: 520px) {
-  .site-film-controls { top: 8px; left: 8px; gap: 6px; }
+
+/*
+ * D850 — homepage only: reserve the post-JS Execution Flow height so
+ * homepage-hero.js fill-in does not grow .hp-hero and push #film through the
+ * viewport (layout-shift source site-film-frame). Measured post-load journey
+ * ≈709px @375 / ≈689px @390. Desktop tip already ≤ ref — leave unchanged.
+ */
+@media (max-width: 1023px) {
+  body:has(.site-film-section#film) #hp-funnel-journey {
+    min-height: 44.35rem; /* 709.6px */
+  }
 }

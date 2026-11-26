@@ -1,6 +1,7 @@
 /**
  * BACKLOG-888 — homepage + /pilot films: markup, assets (faststart, audio facts), vercel.json headers.
  * Local-only checks; Vercel behaviour (206 / headers) is NOT verifiable here.
+ * r2 D848–D851: controls below frame; no autoplay/inline script/native controls in markup.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,6 +17,10 @@ const film = (name) => join(root, 'assets/film', name);
 
 const HOME = { mp4: 'executia-the-missing-layer-web.mp4', poster: 'executia-the-missing-layer-poster.jpg', sha: { mp4: '1c38c9e2c44e58530266c4ecf25a4d82b045a3386f1a044a16fbfb689096730c', poster: '33768cd2ece571bd709450bda77e45407e59fa2befcce03dad7bac751414b176' } };
 const PILOT = { mp4: 'executia-one-double-payment-web.mp4', poster: 'executia-one-double-payment-poster.jpg', sha: { mp4: '5f2fb9723de0835270be4a2f8fa079ae4e8f8ba218250af0347b2cab1cea11ff', poster: '84ab48309fcffd7c0baefb9f5a7f09f4fdcc334cd8f689475c37d25bd9e38ce4' } };
+const LEGACY = {
+  'executia-pilot-film-v3.2.mp4': '565a96142c5fd16121f3ed3777ab5e8f4f9ff805b5a7ef76c5ffc7ccdd6c72c0',
+  'executia-pilot-film-v3.2-4x5.mp4': '75b76c8e50805363008623f9266295e96ccabf7549b310464e6ab77b4d5ff755',
+};
 
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 
@@ -26,12 +31,20 @@ test('F3 assets are byte-identical to inbox/homepage-film/final (sha256 pinned)'
   }
 });
 
-test('F-FS every MP4 under assets/ is faststart (moov before mdat)', () => {
-  const mp4s = [];
-  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.mp4$/i.test(e.name)) mp4s.push(p); } };
-  walk(join(root, 'assets'));
-  assert.ok(mp4s.length >= 2);
-  for (const f of mp4s) assert.equal(analyse(f).faststart, true, f);
+test('D851 legacy v3.2 MP4s are byte-identical to b7a52f4', () => {
+  for (const [name, expect] of Object.entries(LEGACY)) {
+    assert.equal(sha(film(name)), expect, name);
+  }
+});
+
+test('F-FS served web MP4s are faststart (moov before mdat); legacy v3.2 kept byte-identical to b7a52f4 (D851)', () => {
+  // Only the films referenced by index/pilot must be faststart. Legacy v3.2 files are
+  // unreferenced and restored byte-identical to b7a52f4 (4x5 was not faststart there).
+  for (const f of [HOME, PILOT]) {
+    assert.equal(analyse(film(f.mp4)).faststart, true, f.mp4);
+  }
+  const legacy = readdirSync(join(root, 'assets/film')).filter((n) => /pilot-film-v3\.2/.test(n));
+  assert.ok(legacy.length >= 2, 'legacy files present');
 });
 
 test('F2 sound button exists only for a file with an audio track', () => {
@@ -42,20 +55,28 @@ test('F2 sound button exists only for a file with an audio track', () => {
 });
 
 for (const [page, f] of [['index.html', HOME], ['pilot.html', PILOT]]) {
-  test(`F1/F2 ${page}: muted autoplay loop playsinline preload=metadata, one poster, 16:9 attrs, no captions track`, () => {
+  test(`F1/F2 ${page}: muted loop playsinline preload=metadata, NO autoplay/controls/inline-script, one poster, 16:9 attrs`, () => {
     const html = read(page);
     const v = html.match(/<video class="site-film-video"[^>]*>/);
     assert.ok(v, 'film video present');
-    for (const attr of ['autoplay', 'muted', 'loop', 'playsinline', 'preload="metadata"', 'width="1920"', 'height="1080"', `poster="/assets/film/${f.poster}"`]) {
+    for (const attr of ['muted', 'loop', 'playsinline', 'preload="metadata"', 'width="1920"', 'height="1080"', `poster="/assets/film/${f.poster}"`]) {
       assert.ok(v[0].includes(attr), `${page}: ${attr}`);
     }
+    assert.doesNotMatch(v[0], /\sautoplay\b/);
+    assert.doesNotMatch(v[0], /\scontrols\b/);
     assert.match(html, new RegExp(`<source src="/assets/film/${f.mp4}" type="video/mp4">`));
     assert.equal((html.match(/<source /g) || []).length, 1, 'one source only');
     assert.doesNotMatch(html, /<track\s/i);
-    assert.match(html, /prefers-reduced-motion: reduce/);
+    // No inline reduced-motion script next to the film (D849)
+    assert.doesNotMatch(html, /prefers-reduced-motion: reduce[\s\S]{0,80}setAttribute\(["']controls/);
+    assert.doesNotMatch(html, /document\.currentScript\.previousElementSibling/);
     assert.match(html, /\/assets\/site-film\.css/);
     assert.match(html, /\/assets\/site-film\.js/);
     assert.match(html, /data-site-film-play/);
+    // D848: controls sibling after frame, not inside it
+    const block = html.match(/data-site-film[\s\S]*?<\/div>\s*<\/div>\s*<\/section>/);
+    assert.ok(block, 'film block');
+    assert.match(block[0], /site-film-frame[\s\S]*?<\/div>\s*<div class="site-film-controls"/);
   });
 }
 
@@ -66,22 +87,28 @@ test('homepage film sits after the hero; pilot film sits above the request form'
   assert.ok(p.indexOf('data-site-film') < p.indexOf('id="request-form"'));
 });
 
-test('site-film.css reserves a 16:9 box and has a visible keyboard focus', () => {
+test('site-film.css: 16:9 frame, controls below (not absolute overlay), 44×44 + focus', () => {
   const css = read('assets/site-film.css');
   assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
   assert.match(css, /\.site-film-btn:focus-visible\s*\{[^}]*outline:\s*3px/);
   assert.match(css, /width:\s*44px;\s*height:\s*44px/);
+  assert.match(css, /\.site-film-controls\s*\{[^}]*justify-content:\s*flex-end/);
+  assert.match(css, /\.site-film-controls\s*\{[^}]*margin-top:\s*8px/);
+  assert.match(css, /\.site-film-controls\s*\{[^}]*min-height:\s*44px/);
+  assert.doesNotMatch(css, /\.site-film-controls\s*\{[^}]*position:\s*absolute/);
 });
 
-test('site-film.js: sound only on tap, aria-pressed + labels, reduced-motion → no autoplay', () => {
+test('site-film.js: no markup autoplay; IO ≥15%; reduced-motion → no native controls; sound on tap only', () => {
   const js = read('assets/site-film.js');
   assert.match(js, /'Turn sound on'/);
   assert.match(js, /'Turn sound off'/);
   assert.match(js, /aria-pressed/);
   assert.match(js, /removeAttribute\('autoplay'\)/);
+  assert.match(js, /removeAttribute\('controls'\)/);
   assert.match(js, /prefers-reduced-motion: reduce/);
+  assert.match(js, /threshold:\s*0\.15/);
+  assert.doesNotMatch(js, /setAttribute\(['"]controls['"]/);
   assert.doesNotMatch(js, /\.muted\s*=\s*false[\s\S]{0,40}autoplay/);
-  // sound is switched on only inside the click handler
   const first = js.indexOf('muted = false');
   assert.ok(first > js.indexOf("soundBtn.addEventListener('click'"));
 });
