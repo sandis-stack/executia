@@ -28,6 +28,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/homepage-migrated.css">
+  <link rel="stylesheet" href="/assets/site-film.css">
   <link rel="stylesheet" href="/assets/execution-value-calculator.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/pilot.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/executive-architecture.css" media="print" onload="this.media='all'">
@@ -136,6 +137,30 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- BACKLOG-888 F1 — homepage film: The Missing Layer (voice cut, web file has AAC audio → sound button). -->
+  <section class="site-film-section" id="film" aria-label="EXECUTIA film — The Missing Layer">
+    <div class="wrap-home">
+      <div class="site-film " data-site-film>
+          <div class="site-film-frame">
+          <video class="site-film-video" autoplay muted loop playsinline preload="metadata" width="1920" height="1080" poster="/assets/film/executia-the-missing-layer-poster.jpg" aria-label="EXECUTIA film: The Missing Layer. 83 seconds, illustrative scenario.">
+            <source src="/assets/film/executia-the-missing-layer-web.mp4" type="video/mp4">
+          </video>
+          <script>(function(){if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){var v=document.currentScript.previousElementSibling;v.removeAttribute("autoplay");v.setAttribute("controls","")}})()</script>
+          <div class="site-film-controls">
+            <button class="site-film-btn" type="button" data-site-film-play data-state="playing" aria-label="Pause film" hidden>
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4l13 8-13 8z"/></svg>
+            </button>
+            <button class="site-film-btn" type="button" data-site-film-sound data-state="sound-off" aria-label="Turn sound on" aria-pressed="false" hidden>
+              <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9zM16.3 8.7l-1.4 1.4 1.9 1.9-1.9 1.9 1.4 1.4 1.9-1.9 1.9 1.9 1.4-1.4-1.9-1.9 1.9-1.9-1.4-1.4-1.9 1.9z"/></svg>
+              <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9zM15 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM17.8 5.7a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8z"/></svg>
+            </button>
+          </div>
+          </div>
+        </div>
     </div>
   </section>
 
@@ -630,6 +655,7 @@
 <script src="/assets/platform-nav.js" defer></script>
 <script type="module" src="/assets/homepage-hero.js"></script>
 <script src="/assets/homepage-story-film.js" defer></script>
+<script src="/assets/site-film.js" defer></script>
 <script src="/assets/homepage-how-it-works.js?v=engine-emerge-1" defer></script>
 <script type="module" src="/assets/execution-value-calculator.js"></script>
 <script type="module" src="/assets/pilot-ui.js"></script>

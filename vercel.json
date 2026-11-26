@@ -4,6 +4,8 @@
     "api/**/*.js": { "maxDuration": 15 }
   },
   "routes": [
+    { "src": "^/assets/film/.*\\.mp4$", "headers": { "Content-Type": "video/mp4", "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" }, "continue": true },
+    { "src": "^/assets/film/.*\\.jpg$", "headers": { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" }, "continue": true },
     { "src": "^/.*$", "has": [{ "type": "host", "value": "execution.executia.io" }], "status": 308, "headers": { "Location": "https://executia.io/engine" } },
     { "src": "^/pilot-mode/?$", "status": 308, "headers": { "Location": "https://executia.io/pilot" } },
     { "src": "^/pilot-mode\\.html$", "status": 308, "headers": { "Location": "https://executia.io/pilot" } },

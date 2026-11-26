@@ -12,7 +12,8 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('index.html video has no static src for missing briefing mp4', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const videoBlock = html.match(/<video[\s\S]*?data-briefing-video[\s\S]*?<\/video>/);
+  // BACKLOG-888: another <video> (site film) now precedes the briefing → anchor the match on the briefing element itself.
+  const videoBlock = html.match(/<video(?:(?!<video)[\s\S])*?data-briefing-video[\s\S]*?<\/video>/);
   assert.ok(videoBlock, 'briefing video present');
   assert.doesNotMatch(videoBlock[0], /\ssrc\s*=/);
   assert.doesNotMatch(videoBlock[0], /data-briefing-mp4/);
