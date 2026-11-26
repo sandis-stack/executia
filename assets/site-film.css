@@ -11,6 +11,17 @@
   position: relative;
   width: 100%;
   margin: 0 auto;
+  /*
+   * D850 / pilot@390: reserve the control row (8px gap + 44px) before JS runs.
+   * site-film.js reveals .site-film-controls by clearing [hidden]; without this
+   * pad, pf-receive (and anything below #film) shifts +52px (CLS ~0.006).
+   * When the row is visible, drop the pad so we do not double the space.
+   */
+  padding-bottom: 52px;
+  box-sizing: border-box;
+}
+.site-film:has(.site-film-controls:not([hidden])) {
+  padding-bottom: 0;
 }
 .site-film--pilot { max-width: 960px; }
 .site-film-frame {
@@ -41,7 +52,7 @@
   -webkit-appearance: none;
 }
 /* Control row: directly below the frame, right-aligned, 8 px gap (D848/D870).
- * Height reserved only while JS has revealed the row (D871: [hidden] until then). */
+ * Row ships [hidden] (D871); space is reserved on .site-film (padding-bottom). */
 .site-film-controls {
   display: flex;
   justify-content: flex-end;

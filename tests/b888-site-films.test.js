@@ -107,6 +107,9 @@ test('D871: site-film.js reveals controls; sound only while playing (no empty sl
   assert.match(css, /::-webkit-media-controls/);
   assert.doesNotMatch(css, /is-slot-empty/);
   assert.doesNotMatch(css, /min-width:\s*calc\(44px/);
+  // D850: reserve 52px (8+44) while [hidden]; drop pad when JS reveals (no CLS on pf-receive).
+  assert.match(css, /\.site-film\s*\{[^}]*padding-bottom:\s*52px/);
+  assert.match(css, /\.site-film:has\(\.site-film-controls:not\(\[hidden\]\)\)\s*\{[^}]*padding-bottom:\s*0/);
 });
 
 test('homepage film sits after the hero; pilot film sits above the request form', () => {
