@@ -8,7 +8,10 @@
  * - D870: play/pause is always the right-most control; sound (if present) sits to its left
  *   and appears only while playing — no empty reserved slot
  * - D890: preload stays "none" until play() resolves; a rejected play (NotAllowedError)
- *   calls video.load() so the poster art is never replaced by a blank decoded frame
+ *   before the first start calls video.load() so the poster art is never replaced by a blank frame
+ * - D902: restorePoster()/load() ONLY for NotAllowedError when the film never played
+ *   (playAllowed === false AND currentTime === 0). AbortError or any rejection after a start
+ *   keeps the element as-is (position preserved; no load()).
  * Sound is never on without a tap.
  */
 (function () {
@@ -88,10 +91,12 @@
           autoplayBlocked = false;
         }).catch(function (err) {
           var name = err && err.name ? err.name : '';
-          // NotAllowedError / AbortError: put the poster back (D890).
-          if (name === 'NotAllowedError' || name === 'AbortError' || !playAllowed) {
-            if (name === 'NotAllowedError') autoplayBlocked = true;
-            restorePoster();
+          // D902: restore poster ONLY for NotAllowedError before the first start.
+          // AbortError (e.g. IO pause during pending play) or any rejection after a start:
+          // keep element as-is — no load(), position kept.
+          if (name === 'NotAllowedError') {
+            autoplayBlocked = true;
+            if (!playAllowed && video.currentTime === 0) restorePoster();
           }
         });
       }

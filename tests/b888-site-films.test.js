@@ -146,13 +146,17 @@ test('site-film.js: no markup autoplay; IO ≥15%; reduced-motion → no native 
   assert.ok(first > js.indexOf("soundBtn.addEventListener('click'"));
 });
 
-test('D890: preload=none until play resolves; NotAllowedError restores poster via load()', () => {
+test('D890/D902: preload=none until play resolves; restorePoster only for NotAllowedError before first start', () => {
   const js = read('assets/site-film.js');
   assert.match(js, /preload\s*=\s*['"]none['"]/);
   assert.match(js, /setAttribute\(['"]preload['"],\s*['"]none['"]\)/);
   assert.match(js, /NotAllowedError/);
   assert.match(js, /video\.load\(\)/);
   assert.match(js, /preload\s*=\s*['"]metadata['"]/);
+  // D902: AbortError must not trigger restorePoster; only NotAllowedError + never played.
+  assert.match(js, /name === 'NotAllowedError'/);
+  assert.match(js, /!playAllowed && video\.currentTime === 0/);
+  assert.doesNotMatch(js, /name === 'NotAllowedError' \|\| name === 'AbortError'/);
 });
 
 test('F3 vercel.json: video/mp4 + image/jpeg header routes for /assets/film (continue:true, before catch-all routes)', () => {
