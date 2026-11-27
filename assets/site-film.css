@@ -34,6 +34,20 @@
   background: #fff;
   box-shadow: 0 28px 72px rgba(15, 23, 42, 0.05);
 }
+/* BACKLOG-889 D968 — explicit poster <img> is the LCP candidate (fetchpriority=high);
+ * video stays underneath until playback starts (.is-playing hides the img). */
+.site-film-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  background: #fff;
+  pointer-events: none;
+  z-index: 1;
+}
 .site-film-video {
   position: absolute;
   inset: 0;
@@ -43,6 +57,13 @@
   max-width: 100%;
   object-fit: contain;
   background: #fff;
+  z-index: 0;
+}
+.site-film.is-playing .site-film-poster {
+  visibility: hidden;
+}
+.site-film.is-playing .site-film-video {
+  z-index: 1;
 }
 /* D871: never show UA chrome (Chromium injects native controls when JS is off). */
 .site-film-video::-webkit-media-controls,

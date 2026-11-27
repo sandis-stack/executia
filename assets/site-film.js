@@ -12,6 +12,8 @@
  * - D902: restorePoster()/load() ONLY for NotAllowedError when the film never played
  *   (playAllowed === false AND currentTime === 0). AbortError or any rejection after a start
  *   keeps the element as-is (position preserved; no load()).
+ * - D968: .site-film-poster <img> is the above-fold LCP paint; .is-playing hides it once
+ *   playback has started (or currentTime > 0). restorePoster() shows the img again.
  * Sound is never on without a tap.
  */
 (function () {
@@ -30,6 +32,7 @@
     var controls = root.querySelector('.site-film-controls');
     var playBtn = root.querySelector('[data-site-film-play]');
     var soundBtn = root.querySelector('[data-site-film-sound]');
+    var posterImg = root.querySelector('.site-film-poster');
     var userPaused = false;
     var visible = false;
     var playAllowed = false;
@@ -49,6 +52,12 @@
     video.setAttribute('playsinline', '');
     video.playsInline = true;
 
+    function syncPoster() {
+      // D968: show the LCP <img> until playback has actually started.
+      if (!posterImg) return;
+      var showPoster = video.paused && video.currentTime === 0 && !playAllowed;
+      root.classList.toggle('is-playing', !showPoster);
+    }
     function syncPlay() {
       if (!playBtn) return;
       if (video.paused) setLabel(playBtn, 'paused', 'Play film');
@@ -76,6 +85,7 @@
       } catch (e2) {}
       syncPlay();
       syncSoundVisibility();
+      syncPoster();
     }
     function tryPlay() {
       video.removeAttribute('controls');
@@ -135,11 +145,12 @@
       });
       video.addEventListener('volumechange', syncSound);
     }
-    video.addEventListener('play', function () { syncPlay(); syncSoundVisibility(); });
-    video.addEventListener('pause', function () { syncPlay(); syncSoundVisibility(); });
+    video.addEventListener('play', function () { syncPlay(); syncSoundVisibility(); syncPoster(); });
+    video.addEventListener('pause', function () { syncPlay(); syncSoundVisibility(); syncPoster(); });
     syncPlay();
     syncSound();
     syncSoundVisibility();
+    syncPoster();
 
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
