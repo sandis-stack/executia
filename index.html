@@ -27,16 +27,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/app.css">
+  <!-- BACKLOG-889 D968f — defer Inter Fallback size-adjust faces (not needed for first paint). -->
+  <link rel="stylesheet" href="/assets/inter-fallback.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/inter-fallback.css"></noscript>
   <link rel="stylesheet" href="/assets/homepage-migrated.css">
-  <!-- BACKLOG-889 D968d — defer below-fold site-film.css (hero LCP is h1). -->
-  <link rel="stylesheet" href="/assets/site-film.css" media="print" onload="this.media='all'">
   <!-- BACKLOG-889 D968c — no preload for below-fold film poster (hero LCP). -->
   <link rel="stylesheet" href="/assets/execution-value-calculator.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/pilot.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/executive-architecture.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/institutional-readiness.css?v=mobile-20261110" media="print" onload="this.media='all'">
   <noscript>
-    <link rel="stylesheet" href="/assets/site-film.css">
     <link rel="stylesheet" href="/assets/execution-value-calculator.css">
     <link rel="stylesheet" href="/assets/pilot.css">
     <link rel="stylesheet" href="/assets/executive-architecture.css">
@@ -144,6 +144,8 @@
   </section>
 
   <!-- BACKLOG-888 F1 — homepage film: The Missing Layer (voice cut, web file has AAC audio → sound button). -->
+  <!-- BACKLOG-889 D968f — discover site-film.css only at the below-fold film (not in <head>). -->
+  <link rel="stylesheet" href="/assets/site-film.css">
   <section class="site-film-section" id="film" aria-label="EXECUTIA film — The Missing Layer">
     <div class="wrap-home">
       <div class="site-film" data-site-film>
@@ -658,7 +660,33 @@
 <script src="/assets/platform-nav.js" defer></script>
 <script type="module" src="/assets/homepage-hero.js"></script>
 <script src="/assets/homepage-story-film.js" defer></script>
-<script src="/assets/site-film.js" defer></script>
+<script>
+/* BACKLOG-889 D968f — load site-film.js after idle or when #film nears viewport (index below-fold). */
+(function(){
+  var loaded=false;
+  function load(){
+    if(loaded) return; loaded=true;
+    var s=document.createElement('script');
+    s.src='/assets/site-film.js';
+    s.defer=true;
+    document.head.appendChild(s);
+  }
+  function arm(){
+    var el=document.getElementById('film');
+    if(!el || !('IntersectionObserver' in window)){ load(); return; }
+    var io=new IntersectionObserver(function(entries){
+      for(var i=0;i<entries.length;i++){
+        if(entries[i].isIntersecting || entries[i].intersectionRatio>0){ io.disconnect(); load(); return; }
+      }
+    },{root:null,rootMargin:'240px 0px',threshold:0});
+    io.observe(el);
+    if('requestIdleCallback' in window){ requestIdleCallback(function(){ load(); },{timeout:4000}); }
+    else { setTimeout(load, 2500); }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', arm);
+  else arm();
+})();
+</script>
 <script src="/assets/homepage-how-it-works.js?v=engine-emerge-1" defer></script>
 <script type="module" src="/assets/execution-value-calculator.js"></script>
 <script type="module" src="/assets/pilot-ui.js"></script>
