@@ -27,10 +27,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/app.css">
-  <!-- BACKLOG-889 D968f — defer Inter Fallback size-adjust faces (not needed for first paint). -->
-  <link rel="stylesheet" href="/assets/inter-fallback.css" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="/assets/inter-fallback.css"></noscript>
   <link rel="stylesheet" href="/assets/homepage-migrated.css">
+  <!-- BACKLOG-889 D968f — skip style/layout of below-fold blocks until near viewport. -->
+  <style id="d968f-content-visibility">
+    .site-film-section,
+    #opening-film,
+    #trust,
+    #how-it-works,
+    #architecture,
+    #applications,
+    #comparison,
+    #pilot,
+    .site-footer{content-visibility:auto;contain-intrinsic-size:900px 720px}
+  </style>
   <!-- BACKLOG-889 D968c — no preload for below-fold film poster (hero LCP). -->
   <link rel="stylesheet" href="/assets/execution-value-calculator.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/pilot.css" media="print" onload="this.media='all'">
@@ -144,8 +153,9 @@
   </section>
 
   <!-- BACKLOG-888 F1 — homepage film: The Missing Layer (voice cut, web file has AAC audio → sound button). -->
-  <!-- BACKLOG-889 D968f — discover site-film.css only at the below-fold film (not in <head>). -->
-  <link rel="stylesheet" href="/assets/site-film.css">
+  <!-- BACKLOG-889 D968f — below-fold film CSS: non-blocking discover at #film. -->
+  <link rel="stylesheet" href="/assets/site-film.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="/assets/site-film.css"></noscript>
   <section class="site-film-section" id="film" aria-label="EXECUTIA film — The Missing Layer">
     <div class="wrap-home">
       <div class="site-film" data-site-film>
