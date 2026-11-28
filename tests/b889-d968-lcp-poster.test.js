@@ -98,13 +98,14 @@ test('D968b site-film.js: requireTapForStart when intersecting at boot; strips v
   assert.match(js, /restorePoster[\s\S]*syncPoster/);
 });
 
-test('D968c/D968e4 pilot.html: poster preload before Google Inter; no self-host font preload', () => {
+test('D968c/D968e5 pilot.html: poster preload before Google Inter; no inter-selfhost link', () => {
   const html = read('pilot.html');
   const pre = html.indexOf('rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg"');
   const google = html.indexOf('fonts.googleapis.com/css2?family=Inter');
   assert.ok(pre >= 0, 'poster preload present');
   assert.ok(google > pre, 'Google Inter after poster preload');
   assert.doesNotMatch(html, /rel="preload"[^>]*as="font"/);
+  assert.doesNotMatch(html, /inter-selfhost\.css/);
   assert.match(
     html,
     /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Inter:[^"]*display=swap"\s+rel="stylesheet"/,
@@ -145,14 +146,11 @@ test('D968e inter-selfhost.css: Inter @font-face 400/500/600/700 font-display:op
   }
 });
 
-test('D968e3 index links inter-selfhost.css; pilot defers it (poster LCP)', () => {
+test('D968e5 index links inter-selfhost.css; pilot does not', () => {
   const index = read('index.html');
   const pilot = read('pilot.html');
   assert.match(index, /<link\s+rel="stylesheet"\s+href="\/assets\/inter-selfhost\.css"\s*\/?>/);
-  assert.match(
-    pilot,
-    /<link\s+rel="stylesheet"\s+href="\/assets\/inter-selfhost\.css"\s+media="print"\s+onload="this\.media='all'"\s*\/?>/,
-  );
+  assert.doesNotMatch(pilot, /inter-selfhost\.css/);
 });
 
 test('D968e assets/fonts/inter: latin woff2 files present (non-empty)', () => {
