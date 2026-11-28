@@ -17,5 +17,7 @@ test('pilot + homepage films: no empty or invented captions track', () => {
 test('pilot film uses one poster (no phone/desktop poster swap, no double fetch)', () => {
   const html = read('pilot.html');
   assert.doesNotMatch(html, /data-poster-phone|data-poster-desk/);
-  assert.equal((html.match(/poster="/g) || []).length, 1);
+  // D968b: one explicit poster <img>; video has no poster= attr.
+  assert.equal((html.match(/class="site-film-poster"/g) || []).length, 1);
+  assert.equal((html.match(/\sposter="/g) || []).length, 0);
 });

@@ -38,7 +38,8 @@ test('N2/#655 → #888 film slot: one-finance film above the form, poster, no pl
   assert.doesNotMatch(html, /<!--\s*<section class="section soft pf-film"/);
   assert.match(html, /preload="none"/);
   assert.match(html, /\bmuted\b/);
-  assert.match(html, /poster="\/assets\/film\/executia-one-double-payment-poster\.jpg"/);
+  // D968b: poster is the explicit <img.site-film-poster>, not video[poster].
+  assert.match(html, /class="site-film-poster"[^>]*src="\/assets\/film\/executia-one-double-payment-poster\.jpg"/);
   assert.match(html, /src="\/assets\/film\/executia-one-double-payment-web\.mp4"/);
   assert.doesNotMatch(html, /pilot-film-slot\.js|executia-pilot-film-v3\.2/);
   assert.doesNotMatch(html, /pf-film-placeholder/);

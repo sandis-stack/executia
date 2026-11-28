@@ -14,6 +14,10 @@
  *   keeps the element as-is (position preserved; no load()).
  * - D968: .site-film-poster <img> is the above-fold LCP paint; .is-playing hides it once
  *   playback has started (or currentTime > 0). restorePoster() shows the img again.
+ * - D968b: if the frame is already ≥15 % in view on the first IntersectionObserver
+ *   callback (above-fold at load, e.g. /pilot), do NOT autoplay — wait for a tap.
+ *   Above-fold autoplay was still selecting video.site-film-video as LCP (~2.4–3.0 s)
+ *   after D968. Below-fold films (homepage) keep in-view autoplay after scroll.
  * Sound is never on without a tap.
  */
 (function () {
@@ -37,6 +41,8 @@
     var visible = false;
     var playAllowed = false;
     var autoplayBlocked = false; // NotAllowedError — wait for a tap, do not retry-loop
+    var sawFirstIntersection = false;
+    var requireTapForStart = false; // D968b: above-fold at boot → tap only
 
     // D871 — reveal controls only when JS runs.
     if (controls) controls.hidden = false;
@@ -47,6 +53,8 @@
     // D890 — keep poster until a play() actually resolves.
     video.preload = 'none';
     video.setAttribute('preload', 'none');
+    // D968b — img is the painted poster; video poster attr would compete for LCP.
+    video.removeAttribute('poster');
     video.muted = true;
     video.loop = true;
     video.setAttribute('playsinline', '');
@@ -113,6 +121,8 @@
     }
     function maybeAutoplay() {
       if (mqReduce.matches || userPaused || !visible || autoplayBlocked) return;
+      // D968b: above-fold at load → wait for tap so LCP stays on poster/text.
+      if (requireTapForStart) return;
       // D890: with preload=none, readyState stays 0 until tryPlay arms metadata — still try.
       if (video.paused) tryPlay();
     }
@@ -122,6 +132,7 @@
         if (video.paused) {
           userPaused = false;
           autoplayBlocked = false; // user gesture — retry even after NotAllowedError
+          requireTapForStart = false; // tap satisfies D968b
           tryPlay();
         } else {
           userPaused = true;
@@ -157,14 +168,20 @@
         var last = entries[entries.length - 1];
         // threshold 0.15 → isIntersecting means ≥15 % visible
         visible = last.isIntersecting;
+        if (!sawFirstIntersection) {
+          sawFirstIntersection = true;
+          // D968b: already on screen at boot → do not autoplay (LCP).
+          if (visible) requireTapForStart = true;
+        }
         if (mqReduce.matches) return;
         if (userPaused) return;
         if (visible) maybeAutoplay();
         else video.pause();
       }, { threshold: 0.15 }).observe(frame);
     } else if (!mqReduce.matches) {
+      // No IO: treat as above-fold → tap only (safe for LCP).
       visible = true;
-      maybeAutoplay();
+      requireTapForStart = true;
     }
 
     video.addEventListener('loadeddata', maybeAutoplay);

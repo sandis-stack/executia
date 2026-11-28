@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/assets/execution-value-calculator.css">
   <link rel="stylesheet" href="/assets/pilot-film-570.css">
   <link rel="stylesheet" href="/assets/site-film.css">
-  <!-- BACKLOG-889 D968 — LCP poster discoverable + high priority (not video elementRenderDelay). -->
+  <!-- BACKLOG-889 D968/D968b — LCP poster high priority; video unpainted until tap (above-fold). -->
   <link rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg" fetchpriority="high">
 </head>
 <body data-page="pilot">
@@ -51,7 +51,7 @@
       <div class="site-film site-film--pilot" data-site-film>
           <div class="site-film-frame" style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden">
           <img class="site-film-poster" src="/assets/film/executia-one-double-payment-poster.jpg" alt="" width="1920" height="1080" fetchpriority="high" decoding="async" draggable="false">
-          <video class="site-film-video" muted loop playsinline preload="none" width="1920" height="1080" poster="/assets/film/executia-one-double-payment-poster.jpg" aria-label="EXECUTIA film: €40,000 paid twice, and protected. 80 seconds, illustrative scenario." style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100%">
+          <video class="site-film-video" muted loop playsinline preload="none" width="1920" height="1080" aria-label="EXECUTIA film: €40,000 paid twice, and protected. 80 seconds, illustrative scenario." style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100%">
             <source src="/assets/film/executia-one-double-payment-web.mp4" type="video/mp4">
           </video>
           </div>

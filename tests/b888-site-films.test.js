@@ -60,7 +60,10 @@ for (const [page, f] of [['index.html', HOME], ['pilot.html', PILOT]]) {
     const v = html.match(/<video class="site-film-video"[^>]*>/);
     assert.ok(v, 'film video present');
     // D890: preload=none until first play() resolves (keeps poster if autoplay blocked)
-    for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"', 'width="1920"', 'height="1080"', `poster="/assets/film/${f.poster}"`]) {
+    // D968b: poster paint is <img.site-film-poster>; video has no poster= attr.
+    assert.match(html, new RegExp(`class="site-film-poster"[^>]*src="/assets/film/${f.poster}"`));
+    assert.doesNotMatch(html, new RegExp(`<video[^>]*poster="/assets/film/${f.poster}"`));
+    for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"', 'width="1920"', 'height="1080"']) {
       assert.ok(v[0].includes(attr), `${page}: ${attr}`);
     }
     assert.doesNotMatch(v[0], /\sautoplay\b/);
