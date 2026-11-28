@@ -16,7 +16,8 @@ test('W3: calculator-summary is textarea (wraps); CSS allows wrap', () => {
     assert.match(html, /<textarea[^>]*id="calculator-summary"/);
     assert.doesNotMatch(html, /<input[^>]*id="calculator-summary"/);
   }
-  const css = read('assets/app.css');
+  // D968g3 — calculator wrap rules moved to execution-value-calculator.css.
+  const css = read('assets/execution-value-calculator.css');
   assert.match(css, /#calculator-summary\.input[\s\S]*overflow-wrap:\s*anywhere/);
 });
 

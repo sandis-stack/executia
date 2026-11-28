@@ -790,3 +790,29 @@
   }
   /* BACKLOG-567 — stacked is default at all widths; phone keeps form chrome tweaks only. */
 }
+
+/* D968g3 — moved from app.css (calculator summary height) */
+/* BACKLOG-660 / #724 W3 / #731 X1 — height follows content (no inner scroll). */
+.evc-calc-summary .input,
+#calculator-summary.input,
+textarea#calculator-summary.input{
+  margin:0;
+  font-size:14px;
+  font-weight:500;
+  color:var(--ink);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  overflow-x:hidden;
+  overflow-y:hidden;
+  resize:none;
+  field-sizing:content;
+  /* Beat global textarea{min-height:130px;padding:14px 16px} */
+  min-height:0 !important;
+  max-height:none;
+  height:auto;
+  padding:2px 16px;
+  line-height:1.35;
+  width:100%;
+  box-sizing:border-box;
+}

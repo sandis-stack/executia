@@ -452,143 +452,7 @@ body > .main{
   color:#cbd5e1;
 }
 
-/* Contact — institutional continuation of ENTRY */
-body[data-page="contact"]{
-  background:#fff;
-}
-body[data-page="contact"] .contact-page{
-  background:#fff;
-}
-body[data-page="contact"] .contact-wrap{
-  width:min(36rem,calc(100% - 2.5rem));
-  margin:0 auto;
-  text-align:center;
-}
-body[data-page="contact"] .contact-intro{
-  padding:5.5rem 0 1.75rem;
-}
-body[data-page="contact"] .contact-intro .kicker{
-  margin:0 0 1.1rem;
-  color:#94a3b8;
-  letter-spacing:.14em;
-  font-weight:600;
-}
-body[data-page="contact"] .contact-intro h1{
-  margin:0;
-  max-width:22rem;
-  margin-left:auto;
-  margin-right:auto;
-  font-size:clamp(1.5rem,2.8vw,2rem);
-  font-weight:500;
-  letter-spacing:-.032em;
-  line-height:1.18;
-  color:#0f2d4a;
-}
-body[data-page="contact"] .contact-lead{
-  margin:1rem auto 0;
-  max-width:28rem;
-  font-size:1rem;
-  font-weight:400;
-  line-height:1.55;
-  color:#5e7287;
-}
-body[data-page="contact"] .contact-actions{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:.85rem;
-  margin-top:2.5rem;
-}
-body[data-page="contact"] .contact-cta-primary,
-body[data-page="contact"] .contact-cta-secondary{
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:2.75rem;
-  padding:0 1.35rem;
-  border-radius:var(--radius-control);
-  font-size:.8125rem;
-  font-weight:600;
-  letter-spacing:.04em;
-  text-decoration:none;
-  transition:background .28s cubic-bezier(.22,1,.36,1),border-color .28s cubic-bezier(.22,1,.36,1),color .28s cubic-bezier(.22,1,.36,1);
-}
-body[data-page="contact"] .contact-cta-primary{
-  border:1px solid #0f2d4a;
-  background:#0f2d4a;
-  color:#fff;
-}
-body[data-page="contact"] .contact-cta-primary:hover{
-  background:#124155;
-  border-color:#124155;
-  color:#fff;
-}
-body[data-page="contact"] .contact-cta-secondary{
-  border:1px solid #cbd5e1;
-  background:#fff;
-  color:#0f2d4a;
-}
-body[data-page="contact"] .contact-cta-secondary:hover{
-  border-color:#94a3b8;
-  color:#0f2d4a;
-}
-body[data-page="contact"] .contact-cta-primary:focus-visible,
-body[data-page="contact"] .contact-cta-secondary:focus-visible{
-  outline:2px solid rgba(18,65,85,.35);
-  outline-offset:3px;
-}
-body[data-page="contact"] .contact-details{
-  padding:.5rem 0 2.5rem;
-}
-body[data-page="contact"] .contact-or{
-  margin:0 0 1.25rem;
-  font-size:.75rem;
-  font-weight:400;
-  letter-spacing:.08em;
-  text-transform:lowercase;
-  color:#94a3b8;
-}
-body[data-page="contact"] .contact-brand{
-  margin:0;
-  font-size:.8125rem;
-  font-weight:700;
-  letter-spacing:.18em;
-  text-transform:uppercase;
-  color:#0f2d4a;
-}
-body[data-page="contact"] .contact-official{
-  margin:.4rem 0 0;
-  font-size:.8125rem;
-  font-weight:400;
-  letter-spacing:.02em;
-  color:#94a3b8;
-}
-body[data-page="contact"] .contact-email,
-body[data-page="contact"] .contact-linkedin{
-  display:block;
-  margin-top:.55rem;
-  color:#475569;
-  font-size:.875rem;
-  font-weight:400;
-  letter-spacing:.02em;
-  text-decoration:none;
-}
-body[data-page="contact"] .contact-email{
-  margin-top:1rem;
-}
-body[data-page="contact"] .contact-email:hover,
-body[data-page="contact"] .contact-linkedin:hover{
-  color:#0f2d4a;
-}
-@media (max-width:520px){
-  body[data-page="contact"] .contact-intro{padding:4rem 0 1.5rem}
-  body[data-page="contact"] .contact-details{padding:.35rem 0 2.25rem}
-  body[data-page="contact"] .contact-actions{width:100%}
-  body[data-page="contact"] .contact-cta-primary,
-  body[data-page="contact"] .contact-cta-secondary{width:100%;max-width:20rem}
-}
-
-/* Mobile and tablet: shared header, footer and buttons are at least 44 px to tap. */
+/* Contact — institutional continuation of ENTRY *//* Mobile and tablet: shared header, footer and buttons are at least 44 px to tap. */
 @media (max-width:860px){
   .shell-brand{min-height:44px}
   .menu-toggle{width:44px;height:44px}
@@ -628,24 +492,6 @@ body[data-page="contact"] .contact-linkedin:hover{
   .legal-footer-nav a,
   .legal-back{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
 }
-
-/* BACKLOG-660 — /pilot hero matches site heading style (Inter 500, not 800). */
-body[data-page="pilot"] .pf-hero h1,
-body[data-page="pilot"] #pf-heading{
-  font-family:Inter,"Inter Fallback",system-ui,sans-serif;
-  font-weight:500;
-  letter-spacing:-0.02em;
-  line-height:1.05;
-  font-size:64px;
-  max-width:18ch;
-}
-@media (max-width:767px){
-  body[data-page="pilot"] .pf-hero h1,
-  body[data-page="pilot"] #pf-heading{
-    font-size:40px;
-  }
-}
-
 /* BACKLOG-660 — select chevron ≥16px from right edge (match input left padding). */
 .form-card select,
 #request-form select{
@@ -656,31 +502,6 @@ body[data-page="pilot"] #pf-heading{
   background-repeat:no-repeat;
   background-position:right 16px center;
   background-size:12px 8px;
-}
-
-/* BACKLOG-660 / #724 W3 / #731 X1 — height follows content (no inner scroll). */
-.evc-calc-summary .input,
-#calculator-summary.input,
-textarea#calculator-summary.input{
-  margin:0;
-  font-size:14px;
-  font-weight:500;
-  color:var(--ink);
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  word-break:break-word;
-  overflow-x:hidden;
-  overflow-y:hidden;
-  resize:none;
-  field-sizing:content;
-  /* Beat global textarea{min-height:130px;padding:14px 16px} */
-  min-height:0 !important;
-  max-height:none;
-  height:auto;
-  padding:2px 16px;
-  line-height:1.35;
-  width:100%;
-  box-sizing:border-box;
 }
 /* BACKLOG-744: do not re-assert nowrap/inline here — it overrides the
  * @media (max-width:767px) Q1 phone rules (display:block; white-space:normal;

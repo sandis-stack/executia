@@ -9,7 +9,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 
 test('X1: CSS field-sizing content + no y-scroll; sizing helper exported', () => {
-  const css = read('assets/app.css');
+  // D968g3 — calculator summary rules live in execution-value-calculator.css (page blocking sheet).
+  const css = read('assets/execution-value-calculator.css');
   assert.match(css, /#calculator-summary\.input[\s\S]*field-sizing:\s*content/);
   assert.match(css, /#calculator-summary\.input[\s\S]*overflow-y:\s*hidden/);
   assert.equal(typeof sizeCalculatorSummaryTextarea, 'function');
