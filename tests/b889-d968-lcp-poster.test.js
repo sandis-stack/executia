@@ -98,13 +98,17 @@ test('D968b site-film.js: requireTapForStart when intersecting at boot; strips v
   assert.match(js, /restorePoster[\s\S]*syncPoster/);
 });
 
-test('D968c/D968e2 pilot.html: poster preload first; NO font preload (poster is LCP)', () => {
+test('D968c/D968e4 pilot.html: poster preload before Google Inter; no self-host font preload', () => {
   const html = read('pilot.html');
   const pre = html.indexOf('rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg"');
   const google = html.indexOf('fonts.googleapis.com/css2?family=Inter');
   assert.ok(pre >= 0, 'poster preload present');
   assert.ok(google > pre, 'Google Inter after poster preload');
   assert.doesNotMatch(html, /rel="preload"[^>]*as="font"/);
+  assert.match(
+    html,
+    /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Inter:[^"]*display=swap"\s+rel="stylesheet"/,
+  );
 });
 
 test('D968e index.html: self-host Inter 500 preload; Google Inter deferred display=optional', () => {
