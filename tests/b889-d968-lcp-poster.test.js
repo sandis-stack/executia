@@ -1,5 +1,5 @@
 /**
- * BACKLOG-889 D968/D968b — above-fold film poster is preload + fetchpriority=high <img>
+ * BACKLOG-889 D968/D968b/D968c — above-fold film poster is preload + fetchpriority=high <img>
  * so LCP is not stuck on video.site-film-video. Homepage film is below-fold (no high prio).
  * Video has no poster attr (img paints); CSS opacity 0 until .is-playing; above-fold tap-only.
  */
@@ -20,15 +20,15 @@ test('D968 pilot.html: preload as=image fetchpriority=high for film poster', () 
   );
 });
 
-test('D968b index.html: below-fold film preload WITHOUT fetchpriority=high', () => {
+test('D968c index.html: NO preload of below-fold film poster (hero LCP)', () => {
   const html = read('index.html');
-  assert.match(
+  assert.doesNotMatch(
     html,
-    /<link\s+rel="preload"\s+as="image"\s+href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"\s*\/?>/,
+    /rel="preload"[^>]*href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"/,
   );
   assert.doesNotMatch(
     html,
-    /href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*fetchpriority="high"/,
+    /href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*rel="preload"/,
   );
 });
 
@@ -46,6 +46,7 @@ test('D968 pilot.html: site-film-poster img fetchpriority=high before video; vid
   );
   assert.match(block, /<img class="site-film-poster"[^>]*width="1920"[^>]*height="1080"/);
   assert.doesNotMatch(block, /<img class="site-film-poster"[^>]*loading="lazy"/);
+  assert.match(block, /decoding="sync"/);
   const v = block.match(/<video class="site-film-video"[^>]*>/);
   assert.ok(v);
   assert.ok(v[0].includes('preload="none"'), 'video preload=none');
@@ -83,4 +84,11 @@ test('D968b site-film.js: requireTapForStart when intersecting at boot; strips v
   assert.match(js, /removeAttribute\(\s*['"]poster['"]\s*\)/);
   assert.match(js, /classList\.toggle\(\s*['"]is-playing['"]/);
   assert.match(js, /restorePoster[\s\S]*syncPoster/);
+});
+
+test('D968c pilot.html: poster preload appears before Google Fonts stylesheet', () => {
+  const html = read('pilot.html');
+  const pre = html.indexOf('rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg"');
+  const font = html.indexOf('fonts.googleapis.com/css2?family=Inter');
+  assert.ok(pre >= 0 && font > pre, 'preload before Inter stylesheet');
 });
