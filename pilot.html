@@ -21,10 +21,8 @@
   <meta property="og:image:alt" content="EXECUTIA® — Human defines the outcome. EXECUTIA governs the execution.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://executia.io/assets/brand/executia-og-1200x630-v2.png">
-  <!-- BACKLOG-889 D968c — poster preload BEFORE fonts; D968e — self-host Inter, Google deferred optional. -->
+  <!-- BACKLOG-889 D968c — poster preload first. D968e2 — no font preload on /pilot (LCP is poster; fonts compete on Slow-4G). Self-host faces live in app.css. -->
   <link rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg" fetchpriority="high">
-  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter/inter-latin-500.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter/inter-latin-400.woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/app.css">

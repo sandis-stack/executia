@@ -98,25 +98,24 @@ test('D968b site-film.js: requireTapForStart when intersecting at boot; strips v
   assert.match(js, /restorePoster[\s\S]*syncPoster/);
 });
 
-test('D968c/D968e pilot.html: poster preload appears before any Inter font link', () => {
+test('D968c/D968e2 pilot.html: poster preload first; NO font preload (poster is LCP)', () => {
   const html = read('pilot.html');
   const pre = html.indexOf('rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg"');
-  const selfFont = html.indexOf('rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter/inter-latin-500.woff2"');
   const google = html.indexOf('fonts.googleapis.com/css2?family=Inter');
   assert.ok(pre >= 0, 'poster preload present');
-  assert.ok(selfFont > pre, 'self-host Inter preload after poster');
-  assert.ok(google > selfFont, 'Google Inter after self-host preload');
+  assert.ok(google > pre, 'Google Inter after poster preload');
+  assert.doesNotMatch(html, /rel="preload"[^>]*as="font"/);
 });
 
-test('D968e index.html: self-host Inter 500+400 preload; Google Inter deferred display=optional', () => {
+test('D968e index.html: self-host Inter 500 preload; Google Inter deferred display=optional', () => {
   const html = read('index.html');
   assert.match(
     html,
     /<link\s+rel="preload"\s+as="font"\s+type="font\/woff2"\s+href="\/assets\/fonts\/inter\/inter-latin-500\.woff2"\s+crossorigin\s*\/?>/,
   );
-  assert.match(
+  assert.doesNotMatch(
     html,
-    /<link\s+rel="preload"\s+as="font"\s+type="font\/woff2"\s+href="\/assets\/fonts\/inter\/inter-latin-400\.woff2"\s+crossorigin\s*\/?>/,
+    /rel="preload"[^>]*href="\/assets\/fonts\/inter\/inter-latin-400\.woff2"/,
   );
   assert.match(
     html,

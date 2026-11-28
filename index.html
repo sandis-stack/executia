@@ -21,9 +21,8 @@
   <meta property="og:image:alt" content="EXECUTIA® — Human defines the outcome. EXECUTIA governs the execution.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://executia.io/assets/brand/executia-og-1200x630-v2.png">
-  <!-- BACKLOG-889 D968e — preload self-hosted Inter latin (hero weight 500 + body 400); Google Inter deferred display=optional. -->
+  <!-- BACKLOG-889 D968e — preload hero Inter weight 500 only (body 400 via @font-face optional); Google Inter deferred. -->
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter/inter-latin-500.woff2" crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter/inter-latin-400.woff2" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Google Inter = optional fallback only (non-latin ranges); never render-blocking. Source Serif below-fold. -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
