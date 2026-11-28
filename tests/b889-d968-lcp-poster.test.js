@@ -131,14 +131,24 @@ test('D968e index.html: self-host Inter 500 preload; Google Inter deferred displ
   }
 });
 
-test('D968e app.css: self-hosted Inter @font-face 400/500/600/700 font-display:optional', () => {
-  const css = read('assets/app.css');
+test('D968e inter-selfhost.css: Inter @font-face 400/500/600/700 font-display:optional', () => {
+  const css = read('assets/inter-selfhost.css');
   for (const w of [400, 500, 600, 700]) {
     const re = new RegExp(
       `@font-face\\{font-family:Inter;font-style:normal;font-weight:${w};font-display:optional;src:url\\(/assets/fonts/inter/inter-latin-${w}\\.woff2\\) format\\('woff2'\\)`,
     );
     assert.match(css, re, `weight ${w}`);
   }
+});
+
+test('D968e3 index links inter-selfhost.css; pilot defers it (poster LCP)', () => {
+  const index = read('index.html');
+  const pilot = read('pilot.html');
+  assert.match(index, /<link\s+rel="stylesheet"\s+href="\/assets\/inter-selfhost\.css"\s*\/?>/);
+  assert.match(
+    pilot,
+    /<link\s+rel="stylesheet"\s+href="\/assets\/inter-selfhost\.css"\s+media="print"\s+onload="this\.media='all'"\s*\/?>/,
+  );
 });
 
 test('D968e assets/fonts/inter: latin woff2 files present (non-empty)', () => {
