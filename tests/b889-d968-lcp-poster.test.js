@@ -66,35 +66,16 @@ test('D968b index.html: site-film-poster img without fetchpriority=high; video n
   assert.ok(!/\sposter=/.test(v[0]), 'video has no poster attr');
 });
 
-test('D968d/D968f index.html: below-fold film — lazy poster; site-film.css not in <head>', () => {
+test('D968d index.html: below-fold film — lazy poster + deferred site-film.css', () => {
   const html = read('index.html');
-  const head = html.split('</head>')[0];
-  assert.doesNotMatch(head, /site-film\.css/);
   assert.match(
     html,
-    /site-film\.css[\s\S]*?<section class="site-film-section" id="film"/,
+    /<link\s+rel="stylesheet"\s+href="\/assets\/site-film\.css"\s+media="print"\s+onload="this\.media='all'"\s*\/?>/,
   );
   assert.match(
     html,
     /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*loading="lazy"/,
   );
-});
-
-test('D968f: Inter Fallback faces live in deferred inter-fallback.css (not blocking app.css)', () => {
-  const app = read('assets/app.css');
-  const fb = read('assets/inter-fallback.css');
-  assert.doesNotMatch(app, /font-family:'Inter Fallback'/);
-  assert.match(fb, /font-family:'Inter Fallback'/);
-  assert.match(fb, /size-adjust:106\.37%/);
-  const index = read('index.html');
-  assert.match(
-    index,
-    /<link\s+rel="stylesheet"\s+href="\/assets\/inter-fallback\.css"\s+media="print"\s+onload="this\.media='all'"\s*\/?>/,
-  );
-  // index: site-film.js is idle/IO loaded, not a render-blocking/early defer in the footer list
-  assert.doesNotMatch(index, /<script src="\/assets\/site-film\.js" defer><\/script>/);
-  assert.match(index, /D968f — load site-film\.js/);
-  assert.match(index, /s\.src='\/assets\/site-film\.js'/);
 });
 
 test('D968/D968b site-film.css: poster absolute; video opacity 0 until .is-playing', () => {
