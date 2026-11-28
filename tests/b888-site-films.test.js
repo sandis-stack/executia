@@ -15,8 +15,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 const film = (name) => join(root, 'assets/film', name);
 
-const HOME = { mp4: 'executia-the-missing-layer-web.mp4', poster: 'executia-the-missing-layer-poster.jpg', sha: { mp4: '1c38c9e2c44e58530266c4ecf25a4d82b045a3386f1a044a16fbfb689096730c', poster: 'edf01cca6ec9344ce894853eecc887479ac99a24ee2f62c82f6371c9955ac804' } }; // D968c: 1280@q50 LCP (mp4 unchanged)
-const PILOT = { mp4: 'executia-one-double-payment-web.mp4', poster: 'executia-one-double-payment-poster.jpg', sha: { mp4: '5f2fb9723de0835270be4a2f8fa079ae4e8f8ba218250af0347b2cab1cea11ff', poster: '917a4d146ede8b610e81bcaec470bd5e2f510fb73a34bc753bc97fb0225df69e' } }; // D968c: 1280@q50 LCP (mp4 unchanged)
+const HOME = { mp4: 'executia-the-missing-layer-web.mp4', poster: 'executia-the-missing-layer-poster.jpg', sha: { mp4: '1c38c9e2c44e58530266c4ecf25a4d82b045a3386f1a044a16fbfb689096730c', poster: 'bbdf720d96030470c734116971d2a41299fb85a79475e05366bc2448a410678e' } }; // D968d: 960@q40 LCP (mp4 unchanged)
+const PILOT = { mp4: 'executia-one-double-payment-web.mp4', poster: 'executia-one-double-payment-poster.jpg', sha: { mp4: '5f2fb9723de0835270be4a2f8fa079ae4e8f8ba218250af0347b2cab1cea11ff', poster: '4841453c53c557d7c92adef343a7ef8c7ecd119eba3294e400f30f45997ce056' } }; // D968d: 854@q40 LCP (mp4 unchanged)
 const LEGACY = {
   'executia-pilot-film-v3.2.mp4': '565a96142c5fd16121f3ed3777ab5e8f4f9ff805b5a7ef76c5ffc7ccdd6c72c0',
   'executia-pilot-film-v3.2-4x5.mp4': '75b76c8e50805363008623f9266295e96ccabf7549b310464e6ab77b4d5ff755',
@@ -24,7 +24,7 @@ const LEGACY = {
 
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
 
-test('F3 mp4s byte-identical to final; posters may be D968c LCP recompress (sha pinned)', () => {
+test('F3 mp4s byte-identical to final; posters may be D968d LCP recompress (sha pinned)', () => {
   for (const f of [HOME, PILOT]) {
     assert.equal(sha(film(f.mp4)), f.sha.mp4, f.mp4);
     assert.equal(sha(film(f.poster)), f.sha.poster, f.poster);

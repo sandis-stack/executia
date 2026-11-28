@@ -66,6 +66,18 @@ test('D968b index.html: site-film-poster img without fetchpriority=high; video n
   assert.ok(!/\sposter=/.test(v[0]), 'video has no poster attr');
 });
 
+test('D968d index.html: below-fold film — lazy poster + deferred site-film.css', () => {
+  const html = read('index.html');
+  assert.match(
+    html,
+    /<link\s+rel="stylesheet"\s+href="\/assets\/site-film\.css"\s+media="print"\s+onload="this\.media='all'"\s*\/?>/,
+  );
+  assert.match(
+    html,
+    /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*loading="lazy"/,
+  );
+});
+
 test('D968/D968b site-film.css: poster absolute; video opacity 0 until .is-playing', () => {
   const css = read('assets/site-film.css');
   assert.match(css, /\.site-film-poster\s*\{[^}]*position:\s*absolute/);

@@ -28,13 +28,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/homepage-migrated.css">
-  <link rel="stylesheet" href="/assets/site-film.css">
+  <!-- BACKLOG-889 D968d — defer below-fold site-film.css (hero LCP is h1). -->
+  <link rel="stylesheet" href="/assets/site-film.css" media="print" onload="this.media='all'">
   <!-- BACKLOG-889 D968c — no preload for below-fold film poster (hero LCP). -->
   <link rel="stylesheet" href="/assets/execution-value-calculator.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/pilot.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/executive-architecture.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/institutional-readiness.css?v=mobile-20261110" media="print" onload="this.media='all'">
   <noscript>
+    <link rel="stylesheet" href="/assets/site-film.css">
     <link rel="stylesheet" href="/assets/execution-value-calculator.css">
     <link rel="stylesheet" href="/assets/pilot.css">
     <link rel="stylesheet" href="/assets/executive-architecture.css">
@@ -146,7 +148,7 @@
     <div class="wrap-home">
       <div class="site-film" data-site-film>
           <div class="site-film-frame" style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden">
-          <img class="site-film-poster" src="/assets/film/executia-the-missing-layer-poster.jpg" alt="" width="1920" height="1080" decoding="async" draggable="false">
+          <img class="site-film-poster" src="/assets/film/executia-the-missing-layer-poster.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async" draggable="false">
           <video class="site-film-video" muted loop playsinline preload="none" width="1920" height="1080" aria-label="EXECUTIA film: The Missing Layer. 83 seconds, illustrative scenario." style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100%">
             <source src="/assets/film/executia-the-missing-layer-web.mp4" type="video/mp4">
           </video>
