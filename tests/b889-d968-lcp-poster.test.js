@@ -98,9 +98,53 @@ test('D968b site-film.js: requireTapForStart when intersecting at boot; strips v
   assert.match(js, /restorePoster[\s\S]*syncPoster/);
 });
 
-test('D968c pilot.html: poster preload appears before Google Fonts stylesheet', () => {
+test('D968c/D968e pilot.html: poster preload appears before any Inter font link', () => {
   const html = read('pilot.html');
   const pre = html.indexOf('rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg"');
-  const font = html.indexOf('fonts.googleapis.com/css2?family=Inter');
-  assert.ok(pre >= 0 && font > pre, 'preload before Inter stylesheet');
+  const selfFont = html.indexOf('rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter/inter-latin-500.woff2"');
+  const google = html.indexOf('fonts.googleapis.com/css2?family=Inter');
+  assert.ok(pre >= 0, 'poster preload present');
+  assert.ok(selfFont > pre, 'self-host Inter preload after poster');
+  assert.ok(google > selfFont, 'Google Inter after self-host preload');
+});
+
+test('D968e index.html: self-host Inter 500+400 preload; Google Inter deferred display=optional', () => {
+  const html = read('index.html');
+  assert.match(
+    html,
+    /<link\s+rel="preload"\s+as="font"\s+type="font\/woff2"\s+href="\/assets\/fonts\/inter\/inter-latin-500\.woff2"\s+crossorigin\s*\/?>/,
+  );
+  assert.match(
+    html,
+    /<link\s+rel="preload"\s+as="font"\s+type="font\/woff2"\s+href="\/assets\/fonts\/inter\/inter-latin-400\.woff2"\s+crossorigin\s*\/?>/,
+  );
+  assert.match(
+    html,
+    /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Inter:[^"]*display=optional"\s+rel="stylesheet"\s+media="print"\s+onload="this\.media='all'"/,
+  );
+  // no render-blocking Google Inter (must carry media="print")
+  const googleInterLinks = [...html.matchAll(/<link\b[^>]*fonts\.googleapis\.com\/css2\?family=Inter[^>]*>/g)].map(
+    (m) => m[0],
+  );
+  assert.ok(googleInterLinks.length >= 1, 'Google Inter fallback present');
+  for (const tag of googleInterLinks) {
+    assert.match(tag, /media="print"/, `Google Inter must be deferred: ${tag}`);
+  }
+});
+
+test('D968e app.css: self-hosted Inter @font-face 400/500/600/700 font-display:optional', () => {
+  const css = read('assets/app.css');
+  for (const w of [400, 500, 600, 700]) {
+    const re = new RegExp(
+      `@font-face\\{font-family:Inter;font-style:normal;font-weight:${w};font-display:optional;src:url\\(/assets/fonts/inter/inter-latin-${w}\\.woff2\\) format\\('woff2'\\)`,
+    );
+    assert.match(css, re, `weight ${w}`);
+  }
+});
+
+test('D968e assets/fonts/inter: latin woff2 files present (non-empty)', () => {
+  for (const w of [400, 500, 600, 700]) {
+    const buf = readFileSync(join(root, `assets/fonts/inter/inter-latin-${w}.woff2`));
+    assert.ok(buf.byteLength > 1000, `inter-latin-${w}.woff2 size`);
+  }
 });
