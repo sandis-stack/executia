@@ -5,6 +5,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,10 +15,17 @@ const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
 test('D968 pilot.html: preload as=image fetchpriority=high for film poster', () => {
   const html = read('pilot.html');
-  assert.match(
-    html,
-    /<link\s+rel="preload"\s+as="image"\s+href="\/assets\/film\/executia-one-double-payment-poster\.jpg"\s+fetchpriority="high"\s*\/?>/,
-  );
+  const preloads = [...html.matchAll(/<link\b[^>]*\brel="preload"[^>]*>/g)].map((m) => m[0]);
+  const imagePreloads = preloads.filter((t) => /\bas="image"/.test(t));
+  assert.equal(imagePreloads.length, 1, 'exactly one preload as=image');
+  const tag = imagePreloads[0];
+  assert.match(tag, /\bimagesrcset="/);
+  assert.match(tag, /executia-one-double-payment-poster-721\.avif 721w/);
+  assert.match(tag, /executia-one-double-payment-poster-854\.avif 854w/);
+  assert.match(tag, /executia-one-double-payment-poster-1280\.avif 1280w/);
+  assert.match(tag, /executia-one-double-payment-poster-1920\.avif 1920w/);
+  assert.match(tag, /\btype="image\/avif"/);
+  assert.match(tag, /\bfetchpriority="high"/);
 });
 
 test('D968c index.html: NO preload of below-fold film poster (hero LCP)', () => {
@@ -98,45 +106,98 @@ test('D968b site-film.js: requireTapForStart when intersecting at boot; strips v
   assert.match(js, /restorePoster[\s\S]*syncPoster/);
 });
 
-test('D968c/D968d pilot.html: poster preload before Google Inter; no inter-selfhost link', () => {
+test('D968p pilot.html: poster preload before inline Inter; no Google Inter css2; no font preload; faces 400–800 swap', () => {
   const html = read('pilot.html');
-  const pre = html.indexOf('rel="preload" as="image" href="/assets/film/executia-one-double-payment-poster.jpg"');
-  const google = html.indexOf('fonts.googleapis.com/css2?family=Inter');
+  const pre = html.search(/rel="preload"[^>]*as="image"/);
+  const face = html.indexOf('@font-face{font-family:Inter');
   assert.ok(pre >= 0, 'poster preload present');
-  assert.ok(google > pre, 'Google Inter after poster preload');
+  assert.ok(face > pre, 'poster preload before first Inter @font-face');
+  assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
   assert.doesNotMatch(html, /rel="preload"[^>]*as="font"/);
-  assert.doesNotMatch(html, /inter-selfhost\.css/);
-  assert.match(
-    html,
-    /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Inter:[^"]*display=swap"\s+rel="stylesheet"/,
-  );
+  const faces = [...html.matchAll(/@font-face\{font-family:Inter;[^}]+\}/g)].map((m) => m[0]);
+  const weights = faces.map((f) => {
+    const w = f.match(/font-weight:(\d+)/);
+    return w ? Number(w[1]) : null;
+  }).sort((a, b) => a - b);
+  assert.deepEqual(weights, [400, 500, 600, 700, 800]);
+  for (const f of faces) {
+    assert.match(f, /font-display:swap/);
+    assert.match(f, /src:url\(\/assets\/fonts\/inter\/inter-latin\.woff2\)/);
+  }
 });
 
-// CTO 2026-11-28 18:54 — D968e not kept on /; index+pilot head equal to D968d (2ae22ff).
-test('D968e-revert index.html: D968d Google Inter swap (no self-host preload / inter-selfhost link)', () => {
+// D968p — index self-hosts Inter 400/600/700; Source Serif 4 deferred link stays.
+test('D968p index.html: inline Inter 400/600/700 swap; no Google Inter; no font preload; Source Serif deferred', () => {
   const html = read('index.html');
+  assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
   assert.doesNotMatch(html, /inter-selfhost\.css/);
-  assert.doesNotMatch(html, /rel="preload"[^>]*as="font"[^>]*inter-latin/);
+  assert.doesNotMatch(html, /rel="preload"[^>]*as="font"/);
+  const faces = [...html.matchAll(/@font-face\{font-family:Inter;[^}]+\}/g)].map((m) => m[0]);
+  const weights = faces.map((f) => {
+    const w = f.match(/font-weight:(\d+)/);
+    return w ? Number(w[1]) : null;
+  }).sort((a, b) => a - b);
+  assert.deepEqual(weights, [400, 600, 700]);
+  for (const f of faces) {
+    assert.match(f, /font-display:swap/);
+    assert.match(f, /src:url\(\/assets\/fonts\/inter\/inter-latin\.woff2\)/);
+  }
   assert.match(
     html,
-    /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Inter:wght@400;600;700&display=swap"\s+rel="stylesheet"/,
+    /href="https:\/\/fonts\.googleapis\.com\/css2\?family=Source\+Serif\+4:[^"]*"\s+rel="stylesheet"\s+media="print"\s+onload="this\.media='all'"/,
   );
 });
 
-test('D968e-revert index+pilot: comment-stripped HTML equals D968d tip shape (no selfhost)', () => {
-  const index = read('index.html');
-  const pilot = read('pilot.html');
-  assert.doesNotMatch(index, /inter-selfhost/);
-  assert.doesNotMatch(pilot, /inter-selfhost/);
-  assert.doesNotMatch(index, /assets\/fonts\/inter\//);
+test('D968p 18 LH pages + apps/proofs: Inter self-host display rules', () => {
+  const legal = new Set(['about.html', 'contact.html', 'privacy.html', 'cookies.html', 'gdpr.html', 'terms.html']);
+  const pages = [
+    'about.html', 'contact.html', 'cookies.html', 'definition.html', 'docs.html', 'engine.html',
+    'gdpr.html', 'global.html', 'index.html', 'institutional.html', 'one.html', 'pilot.html',
+    'privacy.html', 'proof.html', 'request.html', 'standard.html', 'support.html', 'terms.html',
+  ];
+  for (const page of pages) {
+    const html = read(page);
+    assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Inter/, page);
+    const faces = [...html.matchAll(/@font-face\{font-family:Inter;[^}]+\}/g)].map((m) => m[0]);
+    assert.ok(faces.length > 0, `${page}: inline Inter faces`);
+    const expect = legal.has(page) ? 'optional' : 'swap';
+    for (const f of faces) {
+      assert.match(f, new RegExp(`font-display:${expect}`), `${page} face display`);
+    }
+  }
+  for (const page of ['apps/life/index.html', 'proofs/invoice-proof/index.html', 'proofs/life-proof/index.html']) {
+    const html = read(page);
+    assert.match(html, /\/assets\/inter-selfhost\.css/, page);
+  }
+  const css = read('assets/inter-selfhost.css');
+  const faces = [...css.matchAll(/@font-face\s*\{[^}]+\}/g)].map((m) => m[0]);
+  assert.ok(faces.length > 0, 'inter-selfhost faces');
+  for (const f of faces) {
+    assert.match(f, /font-display:\s*swap/);
+  }
 });
 
-// Vendored D968e assets may remain unreferenced until packet cleanup.
-test('D968e assets/fonts/inter: latin woff2 files present (unreferenced; non-empty)', () => {
+// Vendored per-weight files stay; shared inter-latin.woff2 is the referenced file.
+test('D968p assets/fonts/inter: per-weight files + inter-latin.woff2 sha; no page refs inter-latin-N', () => {
   for (const w of [400, 500, 600, 700]) {
     const buf = readFileSync(join(root, `assets/fonts/inter/inter-latin-${w}.woff2`));
     assert.ok(buf.byteLength > 1000, `inter-latin-${w}.woff2 size`);
   }
+  const shared = readFileSync(join(root, 'assets/fonts/inter/inter-latin.woff2'));
+  assert.equal(shared.byteLength, 48432);
+  assert.equal(
+    createHash('sha256').update(shared).digest('hex'),
+    'c940764593d0fe5d596be327ca7558855e018039fb78509aa21921fd3644c3e4',
+  );
   const css = read('assets/inter-selfhost.css');
   assert.match(css, /font-family:Inter/);
+  const pages = [
+    'about.html', 'contact.html', 'cookies.html', 'definition.html', 'docs.html', 'engine.html',
+    'gdpr.html', 'global.html', 'index.html', 'institutional.html', 'one.html', 'pilot.html',
+    'privacy.html', 'proof.html', 'request.html', 'standard.html', 'support.html', 'terms.html',
+    'apps/life/index.html', 'proofs/invoice-proof/index.html', 'proofs/life-proof/index.html',
+  ];
+  for (const page of pages) {
+    assert.doesNotMatch(read(page), /inter-latin-\d/, page);
+  }
 });

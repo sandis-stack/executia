@@ -69,7 +69,10 @@ for (const [page, f] of [['index.html', HOME], ['pilot.html', PILOT]]) {
     assert.doesNotMatch(v[0], /\sautoplay\b/);
     assert.doesNotMatch(v[0], /\scontrols\b/);
     assert.match(html, new RegExp(`<source src="/assets/film/${f.mp4}" type="video/mp4">`));
-    assert.equal((html.match(/<source /g) || []).length, 1, 'one source only');
+    // D968p: count <source> only inside the video block (pilot <picture> adds image sources).
+    const videoBlock = html.match(/<video class="site-film-video"[\s\S]*?<\/video>/);
+    assert.ok(videoBlock, `${page}: video block`);
+    assert.equal((videoBlock[0].match(/<source /g) || []).length, 1, 'one source only');
     assert.doesNotMatch(html, /<track\s/i);
     // No inline reduced-motion script next to the film (D849)
     assert.doesNotMatch(html, /prefers-reduced-motion: reduce[\s\S]{0,80}setAttribute\(["']controls/);
