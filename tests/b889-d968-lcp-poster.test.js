@@ -25,11 +25,11 @@ test('D968c index.html: NO preload of below-fold film poster (hero LCP)', () => 
   const html = read('index.html');
   assert.doesNotMatch(
     html,
-    /rel="preload"[^>]*href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"/,
+    /rel="preload"[^>]*href="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"/,
   );
   assert.doesNotMatch(
     html,
-    /href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*rel="preload"/,
+    /href="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"[^>]*rel="preload"/,
   );
 });
 
@@ -43,7 +43,7 @@ test('D968b index.html: site-film-poster img without fetchpriority=high; video n
   const frame = html.match(/<div class="site-film-frame"[\s\S]*?<video class="site-film-video"[\s\S]*?<\/video>/);
   assert.ok(frame, 'index: frame+video');
   const block = frame[0];
-  assert.match(block, /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-poster\.jpg"/);
+  assert.match(block, /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"/);
   assert.doesNotMatch(block, /<img class="site-film-poster"[^>]*fetchpriority="high"/);
   const v = block.match(/<video class="site-film-video"[^>]*>/);
   assert.ok(v);
@@ -59,7 +59,7 @@ test('D968d index.html: below-fold film — lazy poster + deferred site-film.css
   );
   assert.match(
     html,
-    /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*loading="lazy"/,
+    /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"[^>]*loading="lazy"/,
   );
 });
 

@@ -15,7 +15,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 const film = (name) => join(root, 'assets/film', name);
 
-const HOME = { mp4: 'executia-the-missing-layer-web.mp4', poster: 'executia-the-missing-layer-poster.jpg', sha: { mp4: '1c38c9e2c44e58530266c4ecf25a4d82b045a3386f1a044a16fbfb689096730c', poster: 'bbdf720d96030470c734116971d2a41299fb85a79475e05366bc2448a410678e' } }; // D968d: 960@q40 LCP (mp4 unchanged)
+const HOME = { mp4: 'executia-the-missing-layer-v3-web.mp4', poster: 'executia-the-missing-layer-v3-poster.jpg', sha: { mp4: '8f7c5b7a028bd657ec2245d409e399085cc4cb75cdfa9a738849754a4da01c11', poster: '2b41a5b2176434ec8a5bf7ca759f7bc4bb29115ef87f477a6752e22172d8ab0b' } }; // D2257 §6: v3 dark (inbox/homepage-film/v3-dark)
 const PILOT = { mp4: 'executia-one-double-payment-web.mp4', poster: 'executia-one-double-payment-poster.jpg', sha: { mp4: '5f2fb9723de0835270be4a2f8fa079ae4e8f8ba218250af0347b2cab1cea11ff', poster: '4841453c53c557d7c92adef343a7ef8c7ecd119eba3294e400f30f45997ce056' } }; // D968d: 854@q40 LCP (mp4 unchanged)
 const LEGACY = {
   'executia-pilot-film-v3.2.mp4': '565a96142c5fd16121f3ed3777ab5e8f4f9ff805b5a7ef76c5ffc7ccdd6c72c0',
