@@ -17,8 +17,8 @@ function mailTemplate(title, lines, body) {
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:#0f2d4a"><table width="100%" cellpadding="0" cellspacing="0" style="padding:38px 14px;background:#f3f6fa"><tr><td align="center"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:720px;background:#fff;border:1px solid #d9e1ea"><tr><td style="padding:40px"><div style="font-size:12px;letter-spacing:4px;color:#60758b;font-weight:700;margin-bottom:24px">EXECUTIA · EXECUTION CONTROL</div><h1 style="margin:0 0 18px;font-size:32px;line-height:1.12;color:#0f2d4a">${esc(title)}</h1><p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#415168">${esc(body)}</p><div style="background:#f1f5f9;border-left:4px solid #0f2d4a;padding:20px 24px;font-family:Courier New,monospace;font-size:14px;line-height:1.8;color:#2a4260">${rows}</div><div style="height:1px;background:#d9e1ea;margin:34px 0 22px"></div><p style="margin:0;font-size:14px;line-height:1.6;color:#60758b">EXECUTIA®<br/>Execution Control Standard<br/>ENTRY → ENGINE → PROOF → REQUEST</p></td></tr></table></td></tr></table></body></html>`;
 }
 
-// ── sendEmail — isolated, 8s timeout, never throws ──────────────────────────
-async function sendEmail({ to, subject, html }) {
+// ── sendEmail — isolated, never throws; timeoutMs capped by caller (B4) ─────
+async function sendEmail({ to, subject, html, timeoutMs = 8000 }) {
   if (!process.env.RESEND_API_KEY) {
     console.warn("RESEND_API_KEY_MISSING");
     return { ok:false, skipped:true, error:"RESEND_API_KEY_MISSING" };
@@ -26,8 +26,9 @@ async function sendEmail({ to, subject, html }) {
   const recipients = Array.isArray(to) ? to.filter(Boolean) : [to].filter(Boolean);
   if (!recipients.length) return { ok:false, skipped:true, error:"NO_RECIPIENTS" };
 
+  const waitMs = Math.max(1, Math.min(8000, Number(timeoutMs) || 8000));
   const controller = new AbortController();
-  const timeout    = setTimeout(() => controller.abort(), 8000);
+  const timeout    = setTimeout(() => controller.abort(), waitMs);
   try {
     const r = await fetch("https://api.resend.com/emails", {
       method:  "POST",
@@ -205,25 +206,45 @@ export default async function handler(req, res) {
       [["REQUEST ID",requestId],["REPLY","We reply in writing within 48 hours."]],
       "We never ask for passwords or bank logins."
     );
+    // B1 — include calculator summary on operator mail when non-empty
+    const operatorLines = [
+      ["REQUEST ID",requestId],
+      ["ORGANIZATION",organization],
+      ["OPERATOR",operator],
+      ["EMAIL",email],
+      ["SECTOR",sector],
+      ["CONTEXT",context],
+      ["Invoices or payments per month",outcome],
+      ["RECEIVED",receivedAt],
+    ];
+    if (calcSummary) operatorLines.push(["CALCULATOR", calcSummary]);
     const operatorHtml = mailTemplate(
       "New EXECUTIA pilot request received.",
-      [["REQUEST ID",requestId],["ORGANIZATION",organization],["OPERATOR",operator],["EMAIL",email],["SECTOR",sector],["CONTEXT",context],["Invoices or payments per month",outcome],["RECEIVED",receivedAt]],
+      operatorLines,
       "Review the requested process and define the controlled pilot scope."
     );
 
     const operatorTo = process.env.OPERATOR_EMAIL || "control@executia.io";
 
-    // ── 2) Emails — parallel; operator alert retried once on failure ────────
+    // ── 2) Emails — ONE 9s budget for the request (B4); parallel visitor+operator
+    const EMAIL_PHASE_MS = 9000;
+    const emailPhaseStart = Date.now();
+    const emailDeadline = emailPhaseStart + EMAIL_PHASE_MS;
+    const remainingMs = () => Math.max(0, emailDeadline - Date.now());
+    const sendTimeout = () => Math.min(8000, remainingMs());
+
     let [userEmail, operatorEmail] = await Promise.all([
-      sendEmail({ to:email, subject:`EXECUTIA — we received your pilot request (${requestId})`, html:userHtml }),
-      sendEmail({ to:operatorTo, subject:`EXECUTIA — New pilot request (${requestId})`, html:operatorHtml })
+      sendEmail({ to:email, subject:`EXECUTIA — we received your pilot request (${requestId})`, html:userHtml, timeoutMs: sendTimeout() }),
+      sendEmail({ to:operatorTo, subject:`EXECUTIA — New pilot request (${requestId})`, html:operatorHtml, timeoutMs: sendTimeout() })
     ]);
 
-    if (!operatorEmail.ok) {
+    // Operator retry only when enough budget remains (≥ 2.5 s)
+    if (!operatorEmail.ok && remainingMs() >= 2500) {
       operatorEmail = await sendEmail({
         to: operatorTo,
         subject: `EXECUTIA — New pilot request (${requestId})`,
         html: operatorHtml,
+        timeoutMs: sendTimeout(),
       });
     }
 
