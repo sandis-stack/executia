@@ -37,7 +37,11 @@ test('D2257 pilot.html: no <video>; exact outdated-spec card + steps 1/3', () =>
   );
   assert.match(
     html,
-    /You choose one process — for example, purchase order → delivery → payment\./,
+    /You choose one process — for example, incoming invoice → booking → approval → payment\./,
+  );
+  assert.doesNotMatch(
+    html,
+    /purchase order → delivery → payment/,
   );
   assert.match(
     html,
