@@ -21,14 +21,11 @@
   <meta property="og:image:alt" content="EXECUTIA® — Human defines the outcome. EXECUTIA governs the execution.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://executia.io/assets/brand/executia-og-1200x630-v2.png">
-  <!-- BACKLOG-889 D968k1 — single AVIF poster preload only (WebP/JPEG via <picture> fallback). -->
-  <link rel="preload" as="image" imagesrcset="/assets/film/executia-one-double-payment-poster-721.avif 721w, /assets/film/executia-one-double-payment-poster-854.avif 854w, /assets/film/executia-one-double-payment-poster-1280.avif 1280w, /assets/film/executia-one-double-payment-poster-1920.avif 1920w" imagesizes="(max-width: 860px) calc(100vw - 28px), 960px" type="image/avif" fetchpriority="high">
   <!-- BACKLOG-889 D968k1 — inline Inter 400–800; font-display:swap; no font preload; no external Inter CSS -->
   <style>@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}</style>
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/execution-value-calculator.css">
   <link rel="stylesheet" href="/assets/pilot-film-570.css">
-  <link rel="stylesheet" href="/assets/site-film.css">
 </head>
 <body data-page="pilot">
 <div data-platform-header></div>
@@ -44,30 +41,6 @@
     </div>
   </section>
 
-  <!-- BACKLOG-888 F2 — /pilot film above the form: ONE finance double payment (web file has no audio track → no sound button). -->
-  <section class="section soft pf-film" aria-label="Pilot film">
-    <div class="wrap">
-      <div class="site-film site-film--pilot" data-site-film>
-          <div class="site-film-frame" style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden">
-          <picture>
-            <source type="image/avif" srcset="/assets/film/executia-one-double-payment-poster-721.avif 721w, /assets/film/executia-one-double-payment-poster-854.avif 854w, /assets/film/executia-one-double-payment-poster-1280.avif 1280w, /assets/film/executia-one-double-payment-poster-1920.avif 1920w" sizes="(max-width: 860px) calc(100vw - 28px), 960px">
-            <source type="image/webp" srcset="/assets/film/executia-one-double-payment-poster-721.webp 721w, /assets/film/executia-one-double-payment-poster-854.webp 854w, /assets/film/executia-one-double-payment-poster-1280.webp 1280w, /assets/film/executia-one-double-payment-poster-1920.webp 1920w" sizes="(max-width: 860px) calc(100vw - 28px), 960px">
-            <img class="site-film-poster" src="/assets/film/executia-one-double-payment-poster.jpg" srcset="/assets/film/executia-one-double-payment-poster-721.jpg 721w, /assets/film/executia-one-double-payment-poster.jpg 854w, /assets/film/executia-one-double-payment-poster-1280.jpg 1280w, /assets/film/executia-one-double-payment-poster-1920.jpg 1920w" sizes="(max-width: 860px) calc(100vw - 28px), 960px" alt="" width="1920" height="1080" fetchpriority="high" decoding="sync" draggable="false">
-          </picture>
-          <video class="site-film-video" muted loop playsinline preload="none" width="1920" height="1080" aria-label="EXECUTIA film: €40,000 paid twice, and protected. 80 seconds, illustrative scenario." style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100%">
-            <source src="/assets/film/executia-one-double-payment-web.mp4" type="video/mp4">
-          </video>
-          </div>
-          <div class="site-film-controls" hidden>
-            <button class="site-film-btn" type="button" data-site-film-play data-state="paused" aria-label="Play film">
-              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4l13 8-13 8z"/></svg>
-            </button>
-          </div>
-        </div>
-    </div>
-  </section>
-
   <section class="section pf-receive" aria-labelledby="pf-receive-h">
     <div class="wrap">
       <h2 id="pf-receive-h">What you receive</h2>
@@ -75,11 +48,11 @@
         <article class="pf-finding-card" aria-label="Example finding — confirmed">
           <p class="pf-finding-tag">Example</p>
           <p class="pf-finding-status pf-finding-status--ok">Confirmed</p>
-          <h3>Duplicate payment</h3>
-          <p>Supplier: Meridian Industrial Ltd · €40,000</p>
-          <p class="pf-finding-meta">Source: invoice INV-1043 + bank 14 Oct</p>
-          <p class="pf-finding-meta">Rule: an obligation is paid once</p>
-          <p class="pf-finding-check">Check before next payment: “already paid?”</p>
+          <h3>Order sent on an outdated specification</h3>
+          <p>Steel order approved on specification Rev A · Rev B issued before release</p>
+          <p class="pf-finding-meta">Source: purchase order + specification Rev B</p>
+          <p class="pf-finding-meta">Rule: execute only on the latest approved version</p>
+          <p class="pf-finding-check">Check before release: “are the facts still the ones that were approved?”</p>
         </article>
         <article class="pf-finding-card" aria-label="Example finding — signal">
           <p class="pf-finding-tag">Example</p>
@@ -95,9 +68,9 @@
     <div class="wrap">
       <h2 id="pf-how-h">How it works</h2>
       <ol class="pf-steps">
-        <li>You choose one process — for example, supplier invoice → payment.</li>
+        <li>You choose one process — for example, purchase order → delivery → payment.</li>
         <li>We take your records for that process — invoices, approvals and payments for an agreed period. Your data stays in the EU/EEA under a data processing agreement.</li>
-        <li>We identify concrete risks — duplicate payments, payments without approval, amounts that do not match.</li>
+        <li>We identify concrete risks — orders or payments released on outdated documents, payments without approval, amounts that do not match.</li>
         <li>You get every finding with its evidence — the source document, the amount and the rule it breaks. Together we define the checks that run before the next payment.</li>
       </ol>
     </div>
@@ -218,6 +191,5 @@
 <script src="/assets/platform-nav.js"></script>
 <script src="/assets/public-funnel-bootstrap.js"></script>
 <script src="/assets/app.js"></script>
-<script src="/assets/site-film.js" defer></script>
 </body>
 </html>

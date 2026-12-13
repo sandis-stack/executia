@@ -29,10 +29,11 @@ test('pilot.html copy matches film (no removed terms; hero + form)', () => {
   assert.match(html, /Supplier invoices and payments/);
   assert.match(html, /In writing only\. No calls needed\./);
   assert.match(html, /target capability/);
-  assert.match(html, /Meridian Industrial Ltd/);
+  assert.match(html, /Order sent on an outdated specification/);
   assert.match(html, /Signal — needs one more document/);
   // BACKLOG-575 F1/F3 — no public film placeholder; reply copy plain.
   assert.doesNotMatch(html, /pf-film-placeholder/);
+  assert.doesNotMatch(html, /<video\b/i);
   assert.doesNotMatch(html, /Delivered here when ready/);
   assert.doesNotMatch(html, /Success only when the email is sent/);
   assert.match(html, /We reply in writing\./);

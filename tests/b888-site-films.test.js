@@ -38,8 +38,7 @@ test('D851 legacy v3.2 MP4s are byte-identical to b7a52f4', () => {
 });
 
 test('F-FS served web MP4s are faststart (moov before mdat); legacy v3.2 kept byte-identical to b7a52f4 (D851)', () => {
-  // Only the films referenced by index/pilot must be faststart. Legacy v3.2 files are
-  // unreferenced and restored byte-identical to b7a52f4 (4x5 was not faststart there).
+  // Homepage film must be faststart. Double-payment assets stay in assets/film (unreferenced by HTML) and remain faststart.
   for (const f of [HOME, PILOT]) {
     assert.equal(analyse(film(f.mp4)).faststart, true, f.mp4);
   }
@@ -51,57 +50,56 @@ test('F2 sound button exists only for a file with an audio track', () => {
   assert.equal(analyse(film(HOME.mp4)).hasAudio, true);
   assert.equal(analyse(film(PILOT.mp4)).hasAudio, false);
   assert.match(read('index.html'), /data-site-film-sound/);
-  assert.doesNotMatch(read('pilot.html'), /data-site-film-sound/);
+  assert.doesNotMatch(read('pilot.html'), /data-site-film|data-site-film-sound/);
 });
 
-for (const [page, f] of [['index.html', HOME], ['pilot.html', PILOT]]) {
-  test(`F1/F2 ${page}: muted loop playsinline preload=none, NO autoplay/controls/inline-script, one poster, 16:9 attrs`, () => {
-    const html = read(page);
-    const v = html.match(/<video class="site-film-video"[^>]*>/);
-    assert.ok(v, 'film video present');
-    // D890: preload=none until first play() resolves (keeps poster if autoplay blocked)
-    // D968b: poster paint is <img.site-film-poster>; video has no poster= attr.
-    assert.match(html, new RegExp(`class="site-film-poster"[^>]*src="/assets/film/${f.poster}"`));
-    assert.doesNotMatch(html, new RegExp(`<video[^>]*poster="/assets/film/${f.poster}"`));
-    for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"', 'width="1920"', 'height="1080"']) {
-      assert.ok(v[0].includes(attr), `${page}: ${attr}`);
-    }
-    assert.doesNotMatch(v[0], /\sautoplay\b/);
-    assert.doesNotMatch(v[0], /\scontrols\b/);
-    assert.match(html, new RegExp(`<source src="/assets/film/${f.mp4}" type="video/mp4">`));
-    // D968p: count <source> only inside the video block (pilot <picture> adds image sources).
-    const videoBlock = html.match(/<video class="site-film-video"[\s\S]*?<\/video>/);
-    assert.ok(videoBlock, `${page}: video block`);
-    assert.equal((videoBlock[0].match(/<source /g) || []).length, 1, 'one source only');
-    assert.doesNotMatch(html, /<track\s/i);
-    // No inline reduced-motion script next to the film (D849)
-    assert.doesNotMatch(html, /prefers-reduced-motion: reduce[\s\S]{0,80}setAttribute\(["']controls/);
-    assert.doesNotMatch(html, /document\.currentScript\.previousElementSibling/);
-    assert.match(html, /\/assets\/site-film\.css/);
-    assert.match(html, /\/assets\/site-film\.js/);
-    assert.match(html, /data-site-film-play/);
-    // D848: controls sibling after frame, not inside it
-    const block = html.match(/data-site-film[\s\S]*?<\/div>\s*<\/div>\s*<\/section>/);
-    assert.ok(block, 'film block');
-    assert.match(block[0], /site-film-frame[\s\S]*?<\/div>(?:\s|<!--[\s\S]*?-->)*<div class="site-film-controls"/);
-    // D871: control row ships hidden (JS reveals)
-    assert.match(block[0], /<div class="site-film-controls" hidden>/);
-  });
-}
+test('F1/F2 index.html: muted loop playsinline preload=none, NO autoplay/controls/inline-script, one poster, 16:9 attrs', () => {
+  const page = 'index.html';
+  const f = HOME;
+  const html = read(page);
+  const v = html.match(/<video class="site-film-video"[^>]*>/);
+  assert.ok(v, 'film video present');
+  // D890: preload=none until first play() resolves (keeps poster if autoplay blocked)
+  // D968b: poster paint is <img.site-film-poster>; video has no poster= attr.
+  assert.match(html, new RegExp(`class="site-film-poster"[^>]*src="/assets/film/${f.poster}"`));
+  assert.doesNotMatch(html, new RegExp(`<video[^>]*poster="/assets/film/${f.poster}"`));
+  for (const attr of ['muted', 'loop', 'playsinline', 'preload="none"', 'width="1920"', 'height="1080"']) {
+    assert.ok(v[0].includes(attr), `${page}: ${attr}`);
+  }
+  assert.doesNotMatch(v[0], /\sautoplay\b/);
+  assert.doesNotMatch(v[0], /\scontrols\b/);
+  assert.match(html, new RegExp(`<source src="/assets/film/${f.mp4}" type="video/mp4">`));
+  const videoBlock = html.match(/<video class="site-film-video"[\s\S]*?<\/video>/);
+  assert.ok(videoBlock, `${page}: video block`);
+  assert.equal((videoBlock[0].match(/<source /g) || []).length, 1, 'one source only');
+  assert.doesNotMatch(html, /<track\s/i);
+  assert.doesNotMatch(html, /prefers-reduced-motion: reduce[\s\S]{0,80}setAttribute\(["']controls/);
+  assert.doesNotMatch(html, /document\.currentScript\.previousElementSibling/);
+  assert.match(html, /\/assets\/site-film\.css/);
+  assert.match(html, /\/assets\/site-film\.js/);
+  assert.match(html, /data-site-film-play/);
+  const block = html.match(/data-site-film[\s\S]*?<\/div>\s*<\/div>\s*<\/section>/);
+  assert.ok(block, 'film block');
+  assert.match(block[0], /site-film-frame[\s\S]*?<\/div>(?:\s|<!--[\s\S]*?-->)*<div class="site-film-controls"/);
+  assert.match(block[0], /<div class="site-film-controls" hidden>/);
+});
+
+test('D2257 pilot.html: no site-film markup (film removed; assets may remain unreferenced)', () => {
+  const html = read('pilot.html');
+  assert.doesNotMatch(html, /data-site-film|site-film-video|site-film-poster|site-film-controls/);
+  assert.doesNotMatch(html, /\/assets\/site-film\.(css|js)/);
+  assert.doesNotMatch(html, /<video\b/i);
+});
 
 test('D870: play is last in control row; sound (if any) precedes it and ships hidden', () => {
   const index = read('index.html');
-  const pilot = read('pilot.html');
   const indexCtrls = index.match(/<div class="site-film-controls"[^>]*>[\s\S]*?<\/div>/);
   assert.ok(indexCtrls);
   const soundIdx = indexCtrls[0].indexOf('data-site-film-sound');
   const playIdx = indexCtrls[0].indexOf('data-site-film-play');
   assert.ok(soundIdx > 0 && playIdx > soundIdx, 'index: sound before play (play right-most)');
   assert.match(indexCtrls[0], /data-site-film-sound[^>]*\bhidden\b/);
-  const pilotCtrls = pilot.match(/<div class="site-film-controls"[^>]*>[\s\S]*?<\/div>/);
-  assert.ok(pilotCtrls);
-  assert.match(pilotCtrls[0], /data-site-film-play/);
-  assert.doesNotMatch(pilotCtrls[0], /data-site-film-sound/);
+  assert.doesNotMatch(read('pilot.html'), /site-film-controls|data-site-film-play/);
 });
 
 test('D871: site-film.js reveals controls; sound only while playing (no empty slot CSS)', () => {
@@ -119,11 +117,10 @@ test('D871: site-film.js reveals controls; sound only while playing (no empty sl
   assert.match(css, /\.site-film:has\(\.site-film-controls:not\(\[hidden\]\)\)\s*\{[^}]*padding-bottom:\s*0/);
 });
 
-test('homepage film sits after the hero; pilot film sits above the request form', () => {
+test('homepage film sits after the hero; /pilot has no film', () => {
   const h = read('index.html');
   assert.ok(h.indexOf('id="hero"') < h.indexOf('id="film"'));
-  const p = read('pilot.html');
-  assert.ok(p.indexOf('data-site-film') < p.indexOf('id="request-form"'));
+  assert.doesNotMatch(read('pilot.html'), /data-site-film|<video\b/i);
 });
 
 test('site-film.css: 16:9 frame, controls below (not absolute overlay), 44×44 + focus', () => {
