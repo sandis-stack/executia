@@ -6,6 +6,7 @@ import { loadPublicFunnelContext } from './public-funnel.js';
 import { formatCurrency } from './execution-value-engine.js';
 
 const TOTAL_STEPS = 5;
+const PROFILE_NOT_YET = 'Build your execution profile';
 
 function el(tag, className, html) {
   const node = document.createElement(tag);
@@ -26,11 +27,34 @@ function preferReducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * D2257 §7 — annual loss from current calculator (#47 annualLoss) or legacy
+ * estimatedExecutionLoss; currency from saved calculator (default NOK).
+ * Missing / 0 → no profile (never "$0 at risk").
+ * Field: assets/execution-value-calculator.js persist results.annualLoss (~248).
+ */
+export function resolveHeroProfileLoss(ctx) {
+  const calc = ctx?.calculator?.results;
+  if (!calc) return null;
+
+  let raw = null;
+  if (calc.annualLoss != null && calc.annualLoss !== '') {
+    raw = Number(calc.annualLoss);
+  } else if (calc.estimatedExecutionLoss?.value != null) {
+    raw = Number(calc.estimatedExecutionLoss.value);
+  }
+  if (raw == null || !Number.isFinite(raw) || raw <= 0) return null;
+
+  const code = String(ctx?.calculator?.currency || 'NOK').toUpperCase();
+  const currency = /^[A-Z]{3}$/.test(code) ? code : 'NOK';
+  return { value: raw, currency };
+}
+
 /** Five-step execution sequence aligned to ENTRY path. */
-function buildHeroJourney(ctx = loadPublicFunnelContext()) {
-  const calc = ctx.calculator?.results;
+export function buildHeroJourney(ctx = loadPublicFunnelContext()) {
   const assessment = ctx.assessment?.results;
-  const hasProfile = Boolean(calc);
+  const profileLoss = resolveHeroProfileLoss(ctx);
+  const hasProfile = Boolean(profileLoss);
   const hasAssessment = Boolean(assessment?.ok);
 
   const steps = [
@@ -40,8 +64,8 @@ function buildHeroJourney(ctx = loadPublicFunnelContext()) {
       href: '#execution-value',
       complete: hasProfile,
       detail: hasProfile
-        ? `${formatCurrency(calc.estimatedExecutionLoss?.value ?? 0)} at risk`
-        : 'Build your execution profile',
+        ? `${formatCurrency(profileLoss.value, profileLoss.currency)} at risk`
+        : PROFILE_NOT_YET,
     },
     {
       id: 'understand',
@@ -248,7 +272,9 @@ function mount(root) {
   };
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const root = document.getElementById('hp-funnel-journey');
-  if (root) mount(root);
-});
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    const root = document.getElementById('hp-funnel-journey');
+    if (root) mount(root);
+  });
+}

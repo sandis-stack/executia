@@ -88,6 +88,8 @@ function initCalculator(root) {
   let bandId = '1-9';
   let mode = 'small';
   let lastResult = null;
+  // BACKLOG-1224 / CTO-D2259 — persist + funnel notify only after a visitor action.
+  let visitorTouched = false;
 
   function fillCurrencySelect() {
     if (!currencySelect) return;
@@ -240,22 +242,25 @@ function initCalculator(root) {
     }
     if (ctaHint) ctaHint.textContent = '';
     updateHoursLive();
-    persistExecutionValue({
-      mode,
-      currency,
-      inputs: result.inputs,
-      results: {
-        annualLoss: result.display.annualLoss,
-        exactAnnualLoss: result.annualLoss,
-        hoursPerYear: result.hoursPerYear,
-        workingDays: result.workingDays,
-        breakdown: result.breakdown,
-      },
-    });
-    notifyFunnelUpdate();
+    if (visitorTouched) {
+      persistExecutionValue({
+        mode,
+        currency,
+        inputs: result.inputs,
+        results: {
+          annualLoss: result.display.annualLoss,
+          exactAnnualLoss: result.annualLoss,
+          hoursPerYear: result.hoursPerYear,
+          workingDays: result.workingDays,
+          breakdown: result.breakdown,
+        },
+      });
+      notifyFunnelUpdate();
+    }
   }
 
   bandGroup?.addEventListener('click', (event) => {
+    visitorTouched = true;
     const btn = event.target.closest('[data-band]');
     if (!btn) return;
     const id = btn.getAttribute('data-band');
@@ -264,6 +269,7 @@ function initCalculator(root) {
   });
 
   currencySelect?.addEventListener('change', () => {
+    visitorTouched = true;
     currency = currencySelect.value;
     saveSessionCurrency(currency);
     if (fxNote) {
@@ -275,10 +281,14 @@ function initCalculator(root) {
 
   const renderDebounced = debounce(render, 80);
   smallForm?.addEventListener('input', (event) => {
+    visitorTouched = true;
     if (event.target && event.target.name === 'hoursPerWeek') updateHoursLive();
     renderDebounced();
   });
-  smallForm?.addEventListener('change', render);
+  smallForm?.addEventListener('change', () => {
+    visitorTouched = true;
+    render();
+  });
   updateHoursLive();
 
   if (cta) {

@@ -13,52 +13,29 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 
-test('D968 pilot.html: preload as=image fetchpriority=high for film poster', () => {
+test('D2257 pilot.html: no film poster preload (film removed)', () => {
   const html = read('pilot.html');
   const preloads = [...html.matchAll(/<link\b[^>]*\brel="preload"[^>]*>/g)].map((m) => m[0]);
   const imagePreloads = preloads.filter((t) => /\bas="image"/.test(t));
-  assert.equal(imagePreloads.length, 1, 'exactly one preload as=image');
-  const tag = imagePreloads[0];
-  assert.match(tag, /\bimagesrcset="/);
-  assert.match(tag, /executia-one-double-payment-poster-721\.avif 721w/);
-  assert.match(tag, /executia-one-double-payment-poster-854\.avif 854w/);
-  assert.match(tag, /executia-one-double-payment-poster-1280\.avif 1280w/);
-  assert.match(tag, /executia-one-double-payment-poster-1920\.avif 1920w/);
-  assert.match(tag, /\btype="image\/avif"/);
-  assert.match(tag, /\bfetchpriority="high"/);
+  assert.equal(imagePreloads.length, 0, 'no preload as=image on /pilot');
+  assert.doesNotMatch(html, /executia-one-double-payment-poster/);
 });
 
 test('D968c index.html: NO preload of below-fold film poster (hero LCP)', () => {
   const html = read('index.html');
   assert.doesNotMatch(
     html,
-    /rel="preload"[^>]*href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"/,
+    /rel="preload"[^>]*href="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"/,
   );
   assert.doesNotMatch(
     html,
-    /href="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*rel="preload"/,
+    /href="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"[^>]*rel="preload"/,
   );
 });
 
-test('D968 pilot.html: site-film-poster img fetchpriority=high before video; video preload=none, no poster attr', () => {
+test('D2257 pilot.html: no site-film frame/video/poster', () => {
   const html = read('pilot.html');
-  const frame = html.match(/<div class="site-film-frame"[\s\S]*?<video class="site-film-video"[\s\S]*?<\/video>/);
-  assert.ok(frame, 'pilot: frame+video');
-  const block = frame[0];
-  const imgIdx = block.indexOf('class="site-film-poster"');
-  const vidIdx = block.indexOf('class="site-film-video"');
-  assert.ok(imgIdx >= 0 && vidIdx > imgIdx, 'pilot: poster img before video');
-  assert.match(
-    block,
-    /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-one-double-payment-poster\.jpg"[^>]*fetchpriority="high"/,
-  );
-  assert.match(block, /<img class="site-film-poster"[^>]*width="1920"[^>]*height="1080"/);
-  assert.doesNotMatch(block, /<img class="site-film-poster"[^>]*loading="lazy"/);
-  assert.match(block, /decoding="sync"/);
-  const v = block.match(/<video class="site-film-video"[^>]*>/);
-  assert.ok(v);
-  assert.ok(v[0].includes('preload="none"'), 'video preload=none');
-  assert.ok(!/\sposter=/.test(v[0]), 'video has no poster attr (img paints)');
+  assert.doesNotMatch(html, /site-film-frame|site-film-video|site-film-poster|<video\b/i);
 });
 
 test('D968b index.html: site-film-poster img without fetchpriority=high; video no poster attr', () => {
@@ -66,7 +43,7 @@ test('D968b index.html: site-film-poster img without fetchpriority=high; video n
   const frame = html.match(/<div class="site-film-frame"[\s\S]*?<video class="site-film-video"[\s\S]*?<\/video>/);
   assert.ok(frame, 'index: frame+video');
   const block = frame[0];
-  assert.match(block, /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-poster\.jpg"/);
+  assert.match(block, /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"/);
   assert.doesNotMatch(block, /<img class="site-film-poster"[^>]*fetchpriority="high"/);
   const v = block.match(/<video class="site-film-video"[^>]*>/);
   assert.ok(v);
@@ -82,7 +59,7 @@ test('D968d index.html: below-fold film — lazy poster + deferred site-film.css
   );
   assert.match(
     html,
-    /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-poster\.jpg"[^>]*loading="lazy"/,
+    /<img class="site-film-poster"[^>]*src="\/assets\/film\/executia-the-missing-layer-v3-poster\.jpg"[^>]*loading="lazy"/,
   );
 });
 
@@ -106,12 +83,10 @@ test('D968b site-film.js: requireTapForStart when intersecting at boot; strips v
   assert.match(js, /restorePoster[\s\S]*syncPoster/);
 });
 
-test('D968p pilot.html: poster preload before inline Inter; no Google Inter css2; no font preload; faces 400–800 swap', () => {
+test('D968p/D2257 pilot.html: inline Inter 400–800 swap; no film poster preload; no Google Inter; no font preload', () => {
   const html = read('pilot.html');
-  const pre = html.search(/rel="preload"[^>]*as="image"/);
-  const face = html.indexOf('@font-face{font-family:Inter');
-  assert.ok(pre >= 0, 'poster preload present');
-  assert.ok(face > pre, 'poster preload before first Inter @font-face');
+  assert.doesNotMatch(html, /rel="preload"[^>]*as="image"/);
+  assert.ok(html.indexOf('@font-face{font-family:Inter') >= 0, 'Inter @font-face present');
   assert.doesNotMatch(html, /fonts\.googleapis\.com\/css2\?family=Inter/);
   assert.doesNotMatch(html, /rel="preload"[^>]*as="font"/);
   const faces = [...html.matchAll(/@font-face\{font-family:Inter;[^}]+\}/g)].map((m) => m[0]);

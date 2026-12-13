@@ -147,6 +147,9 @@
         if(!res.ok||json.ok===false) throw new Error(json.error||'REQUEST_FAILED');
         // BACKLOG-570 — success only when API ok (email sent).
         msg.textContent='Request received. We will reply in writing within 48 hours.'; msg.className='form-msg success'; req.reset();
+        // BACKLOG-1222 B3 — hide calculator box after successful reset (empty box otherwise).
+        const calcWrap=document.getElementById('calculator-summary-wrap');
+        if(calcWrap) calcWrap.hidden=true;
       }catch(err){
         msg.textContent='Could not send the request. Email contact@executia.io and we will help.'; msg.className='form-msg error';
       }
