@@ -97,7 +97,7 @@
       set('s-request','RUNNING'); set('s-validation','CHECKING'); set('s-decision','—'); set('s-registry','—'); set('s-ledger','—'); set('s-audit','—');
       const msg=document.getElementById('demo-message'); if(msg) msg.textContent='Execution engine is validating the request.';
       try{
-        const res=await fetch('https://execution.executia.io/api/v1/execute',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({intended_result:text||'Approve controlled execution',source:'executia.io',mode:'PUBLIC_DEMO'})});
+        const res={ok:false}; // BACKLOG-658/665: dead demo host removed — no network call
         const json=await res.json().catch(()=>({}));
         if(!res.ok||json.ok===false) throw new Error(json.error||'ENGINE_UNAVAILABLE');
         set('s-request','ACCEPTED'); set('s-validation',json.validation||'PASSED'); set('s-decision',json.decision||'APPROVED'); set('s-registry',json.registry_status||'COMMITTED'); set('s-ledger',json.ledger_status||'RECORDED'); set('s-audit',json.audit_status||'TRACEABLE');
@@ -130,8 +130,20 @@
       msg.textContent='Sending…'; msg.className='form-msg';
       const payload=Object.fromEntries(new FormData(req));
       try{
-        const res=await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        // BACKLOG-724 W5 — UTF-8 byte length of JSON; >16384 → 413 copy without a request.
+        // maxlength=14000 is a character cap (stops most oversize); byte check catches multi-byte (e.g. ø).
+        const body=JSON.stringify(payload);
+        if(new TextEncoder().encode(body).length>16384){
+          msg.textContent='Your message is too long. Please shorten it and send again.'; msg.className='form-msg error';
+          return;
+        }
+        const res=await fetch('/api/request',{method:'POST',headers:{'Content-Type':'application/json'},body});
         const json=await res.json().catch(()=>({}));
+        // BACKLOG-714 H4 — distinct 413 copy; keep typed text (no reset).
+        if(res.status===413||json.error==='PAYLOAD_TOO_LARGE'){
+          msg.textContent='Your message is too long. Please shorten it and send again.'; msg.className='form-msg error';
+          return;
+        }
         if(!res.ok||json.ok===false) throw new Error(json.error||'REQUEST_FAILED');
         // BACKLOG-570 — success only when API ok (email sent).
         msg.textContent='Request received. We will reply in writing within 48 hours.'; msg.className='form-msg success'; req.reset();

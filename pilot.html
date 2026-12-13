@@ -21,11 +21,14 @@
   <meta property="og:image:alt" content="EXECUTIA® — Human defines the outcome. EXECUTIA governs the execution.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://executia.io/assets/brand/executia-og-1200x630-v2.png">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- BACKLOG-889 D968k1 — single AVIF poster preload only (WebP/JPEG via <picture> fallback). -->
+  <link rel="preload" as="image" imagesrcset="/assets/film/executia-one-double-payment-poster-721.avif 721w, /assets/film/executia-one-double-payment-poster-854.avif 854w, /assets/film/executia-one-double-payment-poster-1280.avif 1280w, /assets/film/executia-one-double-payment-poster-1920.avif 1920w" imagesizes="(max-width: 860px) calc(100vw - 28px), 960px" type="image/avif" fetchpriority="high">
+  <!-- BACKLOG-889 D968k1 — inline Inter 400–800; font-display:swap; no font preload; no external Inter CSS -->
+  <style>@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:800;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}</style>
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/execution-value-calculator.css">
   <link rel="stylesheet" href="/assets/pilot-film-570.css">
+  <link rel="stylesheet" href="/assets/site-film.css">
 </head>
 <body data-page="pilot">
 <div data-platform-header></div>
@@ -41,14 +44,27 @@
     </div>
   </section>
 
-  <!-- Film slot (BACKLOG-576 N2): real element, hidden until data-film-src is non-empty. -->
-  <section class="section soft pf-film" aria-label="Pilot film" data-film-src="" hidden>
+  <!-- BACKLOG-888 F2 — /pilot film above the form: ONE finance double payment (web file has no audio track → no sound button). -->
+  <section class="section soft pf-film" aria-label="Pilot film">
     <div class="wrap">
-      <div class="pf-film-frame" data-film-aspect="responsive">
-        <video controls playsinline preload="metadata">
-          <track kind="captions" srclang="en" label="English" default>
-        </video>
-      </div>
+      <div class="site-film site-film--pilot" data-site-film>
+          <div class="site-film-frame" style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden">
+          <picture>
+            <source type="image/avif" srcset="/assets/film/executia-one-double-payment-poster-721.avif 721w, /assets/film/executia-one-double-payment-poster-854.avif 854w, /assets/film/executia-one-double-payment-poster-1280.avif 1280w, /assets/film/executia-one-double-payment-poster-1920.avif 1920w" sizes="(max-width: 860px) calc(100vw - 28px), 960px">
+            <source type="image/webp" srcset="/assets/film/executia-one-double-payment-poster-721.webp 721w, /assets/film/executia-one-double-payment-poster-854.webp 854w, /assets/film/executia-one-double-payment-poster-1280.webp 1280w, /assets/film/executia-one-double-payment-poster-1920.webp 1920w" sizes="(max-width: 860px) calc(100vw - 28px), 960px">
+            <img class="site-film-poster" src="/assets/film/executia-one-double-payment-poster.jpg" srcset="/assets/film/executia-one-double-payment-poster-721.jpg 721w, /assets/film/executia-one-double-payment-poster.jpg 854w, /assets/film/executia-one-double-payment-poster-1280.jpg 1280w, /assets/film/executia-one-double-payment-poster-1920.jpg 1920w" sizes="(max-width: 860px) calc(100vw - 28px), 960px" alt="" width="1920" height="1080" fetchpriority="high" decoding="sync" draggable="false">
+          </picture>
+          <video class="site-film-video" muted loop playsinline preload="none" width="1920" height="1080" aria-label="EXECUTIA film: €40,000 paid twice, and protected. 80 seconds, illustrative scenario." style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100%">
+            <source src="/assets/film/executia-one-double-payment-web.mp4" type="video/mp4">
+          </video>
+          </div>
+          <div class="site-film-controls" hidden>
+            <button class="site-film-btn" type="button" data-site-film-play data-state="paused" aria-label="Play film">
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4l13 8-13 8z"/></svg>
+            </button>
+          </div>
+        </div>
     </div>
   </section>
 
@@ -160,9 +176,16 @@
       <form id="request-form" class="form-card" data-pilot-form="embedded">
         <h2 id="pf-form-h">Request a pilot</h2>
         <p class="pf-form-lead">Tell us which process you want checked. We reply in writing within 48 hours.</p>
-        <div id="calculator-summary" class="evc-calc-summary" hidden></div>
+        <div id="calculator-summary-wrap" class="evc-calc-summary" hidden>
+          <!-- BACKLOG-724 W3 — textarea so the calculator line wraps at 375/390 (was single-line input clipped after "about"). -->
+          <textarea class="input" id="calculator-summary" name="calculatorSummaryDisplay" aria-label="From the calculator" rows="1" autocomplete="off"></textarea>
+        </div>
         <input type="hidden" id="calculator-meta" name="calculatorMeta" value="">
         <input type="hidden" name="source" value="pilot">
+        <div class="field pf-honeypot" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+          <label for="hp_ref">Leave this field empty</label>
+          <input class="input" type="text" id="hp_ref" name="hp_ref" tabindex="-1" autocomplete="off">
+        </div>
         <div class="field"><label for="organization">Company</label><input class="input" id="organization" name="organization" required placeholder="Company name" autocomplete="organization"></div>
         <div class="field"><label for="operator">Your name</label><input class="input" id="operator" name="operator" required placeholder="Your name" autocomplete="name"></div>
         <div class="field"><label for="email">Work email</label><input class="input" id="email" name="email" type="email" required placeholder="name@company.com" autocomplete="email"></div>
@@ -176,7 +199,7 @@
             <option>Other</option>
           </select>
         </div>
-        <div class="field"><label for="context">What went wrong, or what worries you?</label><textarea id="context" name="context" required placeholder="One process. What went wrong, or what you want checked."></textarea></div>
+        <div class="field"><label for="context">What went wrong, or what worries you?</label><textarea id="context" name="context" required maxlength="14000" placeholder="One process. What went wrong, or what you want checked."></textarea></div>
         <div class="field"><label for="outcome">Invoices or payments per month <span class="pf-optional">(optional)</span></label><input class="input" id="outcome" name="outcome" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 120"></div>
         <button class="pill-btn primary" type="submit">Request a pilot</button>
         <div id="form-message" class="form-msg">In writing only. We never ask for passwords or bank logins.</div>
@@ -190,11 +213,11 @@
 
   <p class="wrap pf-footer-line">In writing only. No calls needed.</p>
 </main>
-<footer class="site-footer entry-footer" role="contentinfo" data-footer-ssr="true"><div class="entry-footer-inner"><svg class="entry-footer-mark" viewBox="3 4 56 56" aria-hidden="true" focusable="false"><circle cx="10" cy="32" r="4" fill="#008C9C"/><path fill="currentColor" d="M24 8h32v8H32v12h20v8H32v12h24v8H24V36h-6v-8h6z"/></svg><p class="entry-footer-brand">EXECUTIA<span class="brand-tm">®</span></p><p class="entry-footer-standard">EXECUTIA validates execution before it happens.</p><hr class="entry-footer-rule" /><p class="entry-footer-model">Built around the Execution Integrity Model®.</p><hr class="entry-footer-rule" /><nav class="entry-footer-nav entry-footer-nav--legal" aria-label="Legal and contact"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="/gdpr">Data Protection</a><a href="/contact">Contact</a><a href="/about">About</a><a href="https://www.linkedin.com/in/sandis-boiko-189405281" target="_blank" rel="noopener noreferrer">Sandis Boiko · LinkedIn</a></nav><hr class="entry-footer-rule" /><p class="entry-footer-copy">© 2026 EXECUTIA AS · Org. no. 838 230 962</p><p class="entry-footer-copy">Lerkeveien 6B, 4314 Sandnes, Norway</p><p class="entry-footer-copy"><a href="mailto:contact@executia.io">contact@executia.io</a></p></div></footer>
+<footer class="site-footer entry-footer" role="contentinfo" data-footer-ssr="true"><div class="entry-footer-inner entry-footer-inner--compact"><div class="entry-footer-brand-block"><div class="entry-footer-lockup"><svg class="entry-footer-mark" width="22" height="22" viewBox="3 4 56 56" aria-hidden="true" focusable="false"><circle cx="10" cy="32" r="4" fill="#008C9C"/><path fill="currentColor" d="M24 8h32v8H32v12h20v8H32v12h24v8H24V36h-6v-8h6z"/></svg><p class="entry-footer-brand">EXECUTIA<span class="brand-tm">®</span></p></div><div class="entry-footer-brand-text"><p class="entry-footer-standard">EXECUTIA validates execution before it happens.</p><p class="entry-footer-model">Built around the Execution Integrity Model®</p></div></div><nav class="entry-footer-nav entry-footer-nav--inline" aria-label="Legal and contact"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="/gdpr">Data Protection</a><a href="/contact">Contact</a><a href="/about">About</a><a href="https://www.linkedin.com/in/sandis-boiko-189405281" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav><p class="entry-footer-legal"><span class="entry-footer-legal-seg">© 2026 EXECUTIA AS · Org. no. 838 230 962</span><span class="entry-footer-legal-seg entry-footer-legal-seg--next">Lerkeveien 6B, 4314 Sandnes, Norway</span><span class="entry-footer-legal-seg entry-footer-legal-seg--next"><a href="mailto:contact@executia.io">contact@executia.io</a></span></p></div></footer>
 <script src="/assets/platform-brand.js"></script>
 <script src="/assets/platform-nav.js"></script>
 <script src="/assets/public-funnel-bootstrap.js"></script>
 <script src="/assets/app.js"></script>
-<script src="/assets/pilot-film-slot.js"></script>
+<script src="/assets/site-film.js" defer></script>
 </body>
 </html>

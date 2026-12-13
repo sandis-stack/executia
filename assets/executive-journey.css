@@ -353,9 +353,13 @@
 }
 
 .ej-proof-footnote {
+  /* BACKLOG-792 W-FINAL — reserve 2 lines so Inter swap cannot grow the footnote
+     (1→2 wrap) and shift SECTION.ej-next (E3 sources named SECTION/P/DIV/SPAN). */
   margin: 0.75rem 0 0;
   max-width: 40rem;
   font-size: 0.8125rem;
+  line-height: 1.45;
+  min-height: calc(0.8125rem * 1.45 * 2);
   color: #64748b;
 }
 
@@ -483,5 +487,14 @@
 
   .ej-next-btn {
     width: 100%;
+  }
+}
+
+/* BACKLOG-750 S1 — /proof main reserve only on phone (≤520). Desktop kept
+   content-sized so ≥768 has no empty band above the footer (CTO #747 F1).
+   Mobile LH still needs the reserve until executive-journey.js injects. */
+@media (max-width: 520px) {
+  body[data-page="proof"] main.main {
+    min-height: 760px;
   }
 }

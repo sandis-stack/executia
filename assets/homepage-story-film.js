@@ -1248,7 +1248,6 @@
       activateNativeVideo(stage, video, manifesto);
     }
 
-    video.src = VIDEO_SRC;
     video.addEventListener('loadedmetadata', function () {
       var durationMs = (video.duration || 0) * 1000;
       if (Number.isFinite(durationMs) && durationMs >= MIN_BRIEFING_MS) useVideo();
@@ -1256,13 +1255,29 @@
     });
     video.addEventListener('error', useManifesto);
 
-    fetch(VIDEO_SRC, { method: 'HEAD', cache: 'no-store' })
-      .then(function (res) {
-        if (!res || !res.ok) useManifesto();
-      })
-      .catch(function () {
-        useManifesto();
-      });
+    // Opt-in only: data-briefing-mp4 must name the file. Absent ⇒ manifesto, zero network 404s
+    // (a HEAD to a missing mp4 still logs Failed to load resource in Chromium).
+    var briefingMp4 = (video.getAttribute('data-briefing-mp4') || '').trim() || null;
+    if (!briefingMp4) {
+      useManifesto();
+    } else {
+      fetch(briefingMp4, { method: 'HEAD', cache: 'no-store' })
+        .then(function (res) {
+          if (!res || res.status !== 200) {
+            useManifesto();
+            return;
+          }
+          video.src = briefingMp4;
+          try {
+            video.load();
+          } catch (_) {
+            /* ignore */
+          }
+        })
+        .catch(function () {
+          useManifesto();
+        });
+    }
 
     window.setTimeout(function () {
       if (!settled) useManifesto();

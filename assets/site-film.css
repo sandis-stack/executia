@@ -1,0 +1,145 @@
+/* BACKLOG-888 — site films (homepage + /pilot). Fixed 16:9 box: space is reserved before the video loads.
+ * Controls sit in a row BELOW the frame (D848) — never over the picture.
+ * D870: play/pause is always right-most at the frame edge; sound (if any) sits to its left and
+ *        only while playing — no empty reserved slot.
+ * D871: control row ships with [hidden]; JS reveals it (no-JS = poster only). */
+.site-film-section {
+  background: #fff;
+  padding: 2rem 0 0;
+}
+.site-film {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  /*
+   * D850 / pilot@390: reserve the control row (8px gap + 44px) before JS runs.
+   * site-film.js reveals .site-film-controls by clearing [hidden]; without this
+   * pad, pf-receive (and anything below #film) shifts +52px (CLS ~0.006).
+   * When the row is visible, drop the pad so we do not double the space.
+   */
+  padding-bottom: 52px;
+  box-sizing: border-box;
+}
+.site-film:has(.site-film-controls:not([hidden])) {
+  padding-bottom: 0;
+}
+.site-film--pilot { max-width: 960px; }
+.site-film-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  box-shadow: 0 28px 72px rgba(15, 23, 42, 0.05);
+}
+/* BACKLOG-889 D968/D968b — explicit poster <img> is the LCP candidate.
+ * Video stays opacity:0 until .is-playing so autoplay cannot steal LCP
+ * (Chrome counts the first video frame even when covered by the img). */
+.site-film-poster {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  background: #fff;
+  pointer-events: none;
+  z-index: 1;
+}
+.site-film-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  background: #fff;
+  z-index: 0;
+  opacity: 0;
+}
+.site-film.is-playing .site-film-poster {
+  visibility: hidden;
+}
+.site-film.is-playing .site-film-video {
+  z-index: 1;
+  opacity: 1;
+}
+/* D871: never show UA chrome (Chromium injects native controls when JS is off). */
+.site-film-video::-webkit-media-controls,
+.site-film-video::-webkit-media-controls-enclosure,
+.site-film-video::-webkit-media-controls-panel {
+  display: none !important;
+  -webkit-appearance: none;
+}
+/* Control row: directly below the frame, right-aligned, 8 px gap (D848/D870).
+ * Row ships [hidden] (D871); space is reserved on .site-film (padding-bottom). */
+.site-film-controls {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 44px;
+  margin-left: auto;
+}
+/* D871 belt: [hidden] must win over display:flex even if a UA omits !important. */
+.site-film-controls[hidden] {
+  display: none !important;
+}
+.site-film-btn {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  padding: 0;
+  border: 1px solid rgba(11, 21, 32, 0.18);
+  border-radius: 50%;
+  background: rgba(11, 21, 32, 0.84);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* D870: hidden sound must collapse — no empty 44 px slot to the right of Play. */
+.site-film-btn[hidden] {
+  display: none !important;
+}
+.site-film-btn:hover { background: rgba(11, 21, 32, 0.92); }
+.site-film-btn:focus-visible {
+  outline: 3px solid #008c9c;
+  outline-offset: 2px;
+}
+.site-film-btn svg { width: 20px; height: 20px; display: block; fill: currentColor; }
+.site-film-btn .i-on,
+.site-film-btn .i-off,
+.site-film-btn .i-pause,
+.site-film-btn .i-play { display: none; }
+.site-film-btn[data-state="sound-off"] .i-off,
+.site-film-btn[data-state="sound-on"] .i-on,
+.site-film-btn[data-state="playing"] .i-pause,
+.site-film-btn[data-state="paused"] .i-play { display: block; }
+
+/*
+ * D850 — homepage only: reserve the post-JS Execution Flow height so
+ * homepage-hero.js fill-in does not grow .hp-hero and push #film through the
+ * viewport (layout-shift source site-film-frame). Measured post-load journey
+ * ≈709px @375 / ≈689px @390. Desktop tip already ≤ ref — leave unchanged.
+ */
+@media (max-width: 1023px) {
+  body:has(.site-film-section#film) #hp-funnel-journey {
+    min-height: 44.35rem; /* 709.6px — post homepage-hero.js @375 */
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  /* Avoid first-paint narrower journey (≈308→362) when JS swaps the stub (D850). */
+  body:has(.site-film-section#film) .hp-monitor-wrap {
+    width: 100%;
+    max-width: 100%;
+  }
+}

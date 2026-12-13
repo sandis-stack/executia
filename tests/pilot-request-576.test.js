@@ -32,16 +32,17 @@ test('N1 proof journey CTA is Request a pilot (no Institutional / Request Pilot)
   }
 });
 
-test('N2 film slot is a real hidden element until data-film-src is set', () => {
+test('N2/#655 → #888 film slot: one-finance film above the form, poster, no placeholder', () => {
   const html = read('pilot.html');
-  assert.match(html, /<section class="section soft pf-film"[^>]*data-film-src=""[^>]*hidden/);
+  assert.match(html, /<section class="section soft pf-film" aria-label="Pilot film">/);
   assert.doesNotMatch(html, /<!--\s*<section class="section soft pf-film"/);
-  assert.match(html, /<video controls playsinline preload="metadata">/);
-  assert.match(html, /<track kind="captions"[^>]*default/);
-  assert.match(html, /pilot-film-slot\.js/);
+  assert.match(html, /preload="none"/);
+  assert.match(html, /\bmuted\b/);
+  // D968b: poster is the explicit <img.site-film-poster>, not video[poster].
+  assert.match(html, /class="site-film-poster"[^>]*src="\/assets\/film\/executia-one-double-payment-poster\.jpg"/);
+  assert.match(html, /src="\/assets\/film\/executia-one-double-payment-web\.mp4"/);
+  assert.doesNotMatch(html, /pilot-film-slot\.js|executia-pilot-film-v3\.2/);
   assert.doesNotMatch(html, /pf-film-placeholder/);
-  const js = read('assets/pilot-film-slot.js');
-  assert.match(js, /data-film-src/);
-  assert.match(js, /section\.hidden\s*=\s*false/);
-  assert.match(js, /removeAttribute\('autoplay'\)/);
+  // film section sits above the request form
+  assert.ok(html.indexOf('class="section soft pf-film"') < html.indexOf('id="request-form"'));
 });

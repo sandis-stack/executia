@@ -1,3 +1,9 @@
+import {
+  hashUserAgent,
+  newRequestId,
+  pilotStore,
+} from './lib/pilot-requests-store.js';
+
 function json(res, code, payload) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   return res.status(code).json(payload);
@@ -51,10 +57,11 @@ async function sendEmail({ to, subject, html }) {
   }
 }
 
-// ── forwardToEngine — secondary, 8s timeout, fire-and-forget ────────────────
+// ── forwardToEngine — only when ENGINE_CONTROL_REQUEST_URL is set (no default host; #658/#659)
 async function forwardToEngine(payload) {
   const token = process.env.ENGINE_REQUEST_TOKEN;
-  const url   = process.env.ENGINE_CONTROL_REQUEST_URL || "https://execution.executia.io/api/v1/control-request";
+  const url = process.env.ENGINE_CONTROL_REQUEST_URL;
+  if (!url) return { ok:false, skipped:true, error:"ENGINE_CONTROL_REQUEST_URL_MISSING" };
   if (!token) return { ok:false, skipped:true, error:"ENGINE_REQUEST_TOKEN_MISSING" };
 
   const controller = new AbortController();
@@ -79,26 +86,119 @@ async function forwardToEngine(payload) {
   }
 }
 
+function headerGet(req, name) {
+  const h = req.headers || {};
+  const key = Object.keys(h).find((k) => k.toLowerCase() === name.toLowerCase());
+  return key ? h[key] : undefined;
+}
+
+function calculatorSummaryFromBody(b) {
+  // BACKLOG-666 F2 — prefer visitor-edited display line; else calculatorMeta.
+  const display = b.calculatorSummaryDisplay ?? b.calculator_summary_display;
+  const raw =
+    (typeof display === "string" && display.trim()
+      ? display
+      : null) ??
+    b.calculator_summary ??
+    b.calculatorMeta ??
+    b.calculator_meta ??
+    "";
+  if (raw == null) return null;
+  const s = typeof raw === "string" ? raw.trim() : JSON.stringify(raw);
+  return s ? s.slice(0, 500) : null;
+}
+
+/** BACKLOG-665 N2 — granular email_status for stored rows + API. */
+function classifyEmailStatus(userOk, operatorOk) {
+  if (userOk && operatorOk) return "sent";
+  if (operatorOk && !userOk) return "operator_only";
+  if (userOk && !operatorOk) return "user_only";
+  return "failed";
+}
+
+const MAX_BODY_BYTES = 16 * 1024; // BACKLOG-665 N3
+
+function bodyByteLength(body) {
+  try {
+    return Buffer.byteLength(JSON.stringify(body || {}), "utf8");
+  } catch {
+    return MAX_BODY_BYTES + 1;
+  }
+}
+
 // ── Handler ──────────────────────────────────────────────────────────────────
 export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { ok:false, error:"METHOD_NOT_ALLOWED" });
 
   try {
     const b = req.body || {};
+
+    // BACKLOG-665 N3 — body size gate (413) before any store/email.
+    if (bodyByteLength(b) > MAX_BODY_BYTES) {
+      return json(res, 413, { ok: false, error: "PAYLOAD_TOO_LARGE" });
+    }
+
+    // BACKLOG-666 F1 — honeypot hp_ref (not "website"); filled ⇒ store spam_suspect, no email, 200.
+    const honeypot = clean(b.hp_ref || b.honeypot || b.website || b.company_url);
+
     const organization = clean(b.organization || b.company);
     const operator     = clean(b.operator     || b.name);
     const email        = clean(b.email);
     const sector       = clean(b.sector       || "Not specified");
     const context      = clean(b.context      || b.message);
     const outcome      = clean(b.outcome      || b.value || "Not specified");
+    const calcSummary  = calculatorSummaryFromBody(b);
+
+    if (honeypot) {
+      const spamId = newRequestId();
+      const spamSource = clean(b.source) || "executia.io/request";
+      const spamStored = await pilotStore.insert({
+        id: spamId,
+        source: spamSource,
+        company: organization || null,
+        name: operator || null,
+        email: email || null,
+        process: sector || null,
+        message: context || null,
+        volume: outcome || null,
+        calculator_summary: calcSummary,
+        email_status: "spam_suspect",
+        user_agent_hash: hashUserAgent(headerGet(req, "user-agent")),
+      });
+      return json(res, 200, {
+        ok: true,
+        status: "REQUEST_RECEIVED",
+        stored: Boolean(spamStored?.ok),
+        email_status: "spam_suspect",
+        requestId: spamStored?.ok ? spamId : undefined,
+      });
+    }
 
     if (!organization || !operator || !email || !context)
       return json(res, 400, { ok:false, error:"MISSING_REQUIRED_FIELDS" });
     if (!emailOk(email))
       return json(res, 400, { ok:false, error:"INVALID_EMAIL" });
 
-    const requestId  = `EXE-${Date.now()}`;
+    const requestId  = newRequestId();
     const receivedAt = new Date().toISOString();
+    const source     = clean(b.source) || "executia.io/request";
+    const uaHash     = hashUserAgent(headerGet(req, "user-agent"));
+
+    // ── 1) Durable INSERT first (validate already done) ─────────────────────
+    const stored = await pilotStore.insert({
+      id: requestId,
+      source,
+      company: organization,
+      name: operator,
+      email,
+      process: sector,
+      message: context,
+      volume: outcome,
+      calculator_summary: calcSummary,
+      email_status: "pending",
+      user_agent_hash: uaHash,
+    });
+    const dbOk = Boolean(stored.ok);
 
     const userHtml = mailTemplate(
       "Thank you. We received your request to check one process.",
@@ -111,50 +211,103 @@ export default async function handler(req, res) {
       "Review the requested process and define the controlled pilot scope."
     );
 
-    // ── Emails first — parallel, fully isolated, never throw ────────────────
-    const [userEmail, operatorEmail] = await Promise.all([
+    const operatorTo = process.env.OPERATOR_EMAIL || "control@executia.io";
+
+    // ── 2) Emails — parallel; operator alert retried once on failure ────────
+    let [userEmail, operatorEmail] = await Promise.all([
       sendEmail({ to:email, subject:`EXECUTIA — we received your pilot request (${requestId})`, html:userHtml }),
-      sendEmail({ to:process.env.OPERATOR_EMAIL||"control@executia.io", subject:`EXECUTIA — New pilot request (${requestId})`, html:operatorHtml })
+      sendEmail({ to:operatorTo, subject:`EXECUTIA — New pilot request (${requestId})`, html:operatorHtml })
     ]);
 
-    // ── Engine forward — fire and forget, never blocks response ─────────────
-    forwardToEngine({ request_id:requestId, organization, operator, email, sector, context, outcome, source:"executia.io/request", mode:"PILOT_INTAKE", received_at:receivedAt })
-      .then(r => console.log("ENGINE_FORWARD", r.ok?"OK":r.error, requestId))
-      .catch(e => console.error("ENGINE_FORWARD_UNHANDLED", e.message));
-
-    // ── Hardened truth rule: no false success ───────────────────────────────
-    // EXECUTIA must never confirm an execution/request unless both required
-    // notification paths were actually accepted by the email provider.
-    const emailsOk = userEmail.ok && operatorEmail.ok;
-    if (!emailsOk) {
-      console.error("REQUEST_EMAIL_NOT_CONFIRMED", requestId, {
-        user: userEmail.ok,
-        operator: operatorEmail.ok,
-        user_error: userEmail.error,
-        operator_error: operatorEmail.error
-      });
-      return json(res, 500, {
-        ok: false,
-        request_id: requestId,
-        status: "REQUEST_NOT_CONFIRMED",
-        error: "EMAIL_DELIVERY_NOT_CONFIRMED",
-        email_user_sent: userEmail.ok,
-        email_operator_sent: operatorEmail.ok,
-        ...(userEmail.ok ? {} : { email_user_error: userEmail.error }),
-        ...(operatorEmail.ok ? {} : { email_operator_error: operatorEmail.error })
+    if (!operatorEmail.ok) {
+      operatorEmail = await sendEmail({
+        to: operatorTo,
+        subject: `EXECUTIA — New pilot request (${requestId})`,
+        html: operatorHtml,
       });
     }
 
-    return json(res, 200, {
-      ok: true,
+    const emailStatus = classifyEmailStatus(userEmail.ok, operatorEmail.ok);
+
+    if (dbOk) {
+      await pilotStore.updateEmailStatus(requestId, emailStatus);
+    }
+
+    // Engine forward — optional, fire-and-forget (no default host)
+    forwardToEngine({
       request_id: requestId,
-      status: "REQUEST_RECEIVED",
-      email_user_sent: true,
-      email_operator_sent: true
+      organization,
+      operator,
+      email,
+      sector,
+      context,
+      outcome,
+      source,
+      mode: "PILOT_INTAKE",
+      received_at: receivedAt,
+    })
+      .then((r) => console.log("ENGINE_FORWARD", r.ok ? "OK" : r.error, requestId))
+      .catch((e) => console.error("ENGINE_FORWARD_UNHANDLED", e.message));
+
+    // ── 3) Response truth ───────────────────────────────────────────────────
+    // Row stored → ok even if email failed (lead is not lost).
+    if (dbOk) {
+      if (emailStatus !== "sent") {
+        console.error("REQUEST_EMAIL_FAILED_AFTER_STORE", requestId, {
+          user: userEmail.ok,
+          operator: operatorEmail.ok,
+          email_status: emailStatus,
+        });
+      }
+      return json(res, 200, {
+        ok: true,
+        request_id: requestId,
+        status: "REQUEST_RECEIVED",
+        stored: true,
+        email_status: emailStatus,
+        email_user_sent: userEmail.ok,
+        email_operator_sent: operatorEmail.ok,
+      });
+    }
+
+    // BACKLOG-665 N1 — DB down: criterion = operator email ok (lead reached ops).
+    if (operatorEmail.ok) {
+      console.error("PILOT_REQUEST_DB_UNAVAILABLE_OPERATOR_OK", requestId, {
+        db: stored.error || "DB_UNAVAILABLE",
+        user: userEmail.ok,
+        email_status: emailStatus,
+      });
+      return json(res, 200, {
+        ok: true,
+        request_id: requestId,
+        status: "REQUEST_RECEIVED",
+        stored: false,
+        email_status: emailStatus,
+        email_user_sent: userEmail.ok,
+        email_operator_sent: true,
+      });
+    }
+
+    // DB down + operator email failed → plain error with contact@executia.io
+    console.error("REQUEST_STORE_AND_EMAIL_FAILED", requestId, {
+      db: stored.error,
+      user: userEmail.error,
+      operator: operatorEmail.error,
+    });
+    return json(res, 500, {
+      ok: false,
+      request_id: requestId,
+      status: "REQUEST_NOT_CONFIRMED",
+      error: "Could not save or send the request. Email contact@executia.io and we will help.",
+      contact: "contact@executia.io",
     });
 
   } catch (e) {
     console.error("HANDLER_FAILED", e.message);
-    return json(res, 500, { ok:false, error:"REQUEST_FAILED" });
+    return json(res, 500, {
+      ok: false,
+      error: "Could not save or send the request. Email contact@executia.io and we will help.",
+      contact: "contact@executia.io",
+    });
   }
 }

@@ -120,7 +120,8 @@ test('POST /api/request {} → 400 MISSING_REQUIRED_FIELDS; mocked Resend ok pat
     // BACKLOG-575 F4 — plain-English customer confirmation.
     const userMail = calls.find((c) => c.body && /we received your pilot request/i.test(c.body.subject || ''));
     assert.ok(userMail, 'customer confirmation subject');
-    assert.match(userMail.body.subject, /EXECUTIA — we received your pilot request \(EXE-/);
+    // BACKLOG-659 — request id is uuid (durable row PK), not EXE-timestamp
+    assert.match(userMail.body.subject, /EXECUTIA — we received your pilot request \([0-9a-f-]{36}\)/i);
     assert.match(String(userMail.body.html), /We never ask for passwords or bank logins/);
     assert.doesNotMatch(String(userMail.body.html), /UNDER REVIEW|Execution request registered|RESPONSE WINDOW|STATUS/);
     assert.doesNotMatch(userMail.body.subject, /Request registered/);
@@ -129,7 +130,7 @@ test('POST /api/request {} → 400 MISSING_REQUIRED_FIELDS; mocked Resend ok pat
     assert.match(String(opMail.body.html), /Invoices or payments per month/);
     assert.doesNotMatch(String(opMail.body.html), /EXPECTED VALUE/);
 
-    // Fail path: Resend not ok → no false success
+    // Fail path (#659): no DB URL + Resend not ok → plain error with contact@executia.io
     globalThis.fetch = async () => ({
       ok: false,
       status: 500,
@@ -146,7 +147,7 @@ test('POST /api/request {} → 400 MISSING_REQUIRED_FIELDS; mocked Resend ok pat
     });
     assert.equal(fail.status, 500);
     assert.equal(fail.json.ok, false);
-    assert.equal(fail.json.error, 'EMAIL_DELIVERY_NOT_CONFIRMED');
+    assert.match(String(fail.json.error), /contact@executia\.io/);
   } finally {
     globalThis.fetch = prevFetch;
     if (prevKey == null) delete process.env.RESEND_API_KEY;

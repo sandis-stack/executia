@@ -43,20 +43,68 @@
 
   function fmtMoney(n, currency) {
     var code = sanitizeCurrency(currency || 'USD');
+    var locales = { NOK: 'nb-NO', SEK: 'sv-SE', DKK: 'da-DK', EUR: 'de-DE', GBP: 'en-GB', USD: 'en-US', AED: 'en-AE' };
+    var locale = locales[code] || 'en-US';
     try {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(n);
+      return new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 }).format(n);
     } catch (_e) {
       return code + ' ' + Math.round(Number(n) || 0).toLocaleString('en-US');
     }
   }
 
-  function setStrongLine(el, line) {
-    // Security (#585): never assign HTML built from URL/session/form strings.
-    el.textContent = '';
-    var strong = document.createElement('strong');
-    strong.textContent = line;
-    el.appendChild(strong);
-    el.appendChild(document.createTextNode(' You can edit the form below.'));
+  /** BACKLOG-731 X1 — height follows content (no inner scroll). */
+  function sizeCalculatorSummaryTextarea(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.fieldSizing = 'fixed';
+    el.style.overflowY = 'hidden';
+    el.style.height = '0px';
+    var next = Math.max(el.scrollHeight, 1);
+    el.style.height = next + 'px';
+    var guard = 0;
+    while (el.scrollHeight > el.clientHeight + 1 && guard < 6) {
+      next = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+      el.style.height = next + 'px';
+      guard += 1;
+    }
+  }
+
+  /** BACKLOG-660 — editable summary input + hidden meta; never HTML from URL/session. */
+  function setCalculatorSummary(form, line) {
+    var wrap = form.querySelector('#calculator-summary-wrap');
+    var summary = form.querySelector('#calculator-summary');
+    var meta = form.querySelector('#calculator-meta');
+    if (wrap) wrap.hidden = false;
+    if (summary) {
+      if (summary.tagName === 'INPUT' || summary.tagName === 'TEXTAREA') {
+        summary.value = line;
+        sizeCalculatorSummaryTextarea(summary);
+        requestAnimationFrame(function () {
+          sizeCalculatorSummaryTextarea(summary);
+        });
+        summary.oninput = function () {
+          if (meta) meta.value = summary.value;
+          sizeCalculatorSummaryTextarea(summary);
+        };
+      } else {
+        // Legacy div host — text only.
+        summary.hidden = false;
+        summary.textContent = line;
+      }
+    }
+    if (meta) meta.value = line;
+  }
+
+  function buildCalculatorLine(people, annualLoss, hours, currency) {
+    var parts = [];
+    var code = sanitizeCurrency(currency || 'USD');
+    if (people) parts.push(String(people) + ' people');
+    if (annualLoss != null && annualLoss !== '') {
+      parts.push('about ' + fmtMoney(Number(annualLoss), code) + ' a year');
+    }
+    if (hours != null && hours !== '') {
+      parts.push(String(hours) + ' hours a year');
+    }
+    return parts.length ? 'From the calculator: ' + parts.join(' · ') : 'From the calculator.';
   }
 
   function buildSummary(ctx) {
@@ -147,39 +195,34 @@
         }
       }
     }
-    if (context && (ctx.assessment || ctx.calculator)) context.value = buildSummary(ctx);
+    // BACKLOG-660 — never write calculator/funnel numbers into visitor's own-words field.
+    // (context stays empty for the visitor.)
 
-    // TASK-47 — calculator query params → editable summary
+    // Calculator → editable summary above the form (URL params and/or session).
     try {
       var params = new URLSearchParams(window.location.search || '');
       var source = params.get('source');
-      if (source === 'calculator' || source === 'execution-value-calculator') {
-        var mode = params.get('mode') || '';
-        var people = params.get('people');
-        var currency = sanitizeCurrency(params.get('currency') || 'USD');
-        var annualLoss = params.get('annualLoss');
-        var hours = params.get('hours');
-        var summary = form.querySelector('#calculator-summary');
-        var meta = form.querySelector('#calculator-meta');
-        var parts = [];
-        // people/hours/annualLoss are treated as plain text in parts (never HTML).
-        if (mode === 'small') {
-          parts.push(people ? people + ' people' : 'small business');
-          if (annualLoss) parts.push('about ' + currency + ' ' + Number(annualLoss).toLocaleString('en-US') + ' a year');
-          if (hours) parts.push(hours + ' hours/year');
-        } else if (mode === 'org') {
-          parts.push('organization estimate');
-          if (annualLoss) parts.push('about ' + currency + ' ' + Number(annualLoss).toLocaleString('en-US') + ' loss/year');
-        }
-        var line = parts.length
-          ? 'From the calculator: ' + parts.join(', ')
-          : 'From the calculator.';
-        if (summary) {
-          summary.hidden = false;
-          setStrongLine(summary, line);
-        }
-        if (meta) meta.value = line;
-        if (context && !context.value) context.value = line;
+      var calc = ctx.calculator && ctx.calculator.results;
+      var inputs = ctx.calculator && ctx.calculator.inputs;
+      var fromCalc =
+        source === 'calculator' ||
+        source === 'execution-value-calculator' ||
+        Boolean(calc);
+      if (fromCalc) {
+        var people =
+          params.get('people') ||
+          (inputs && (inputs.people != null ? inputs.people : inputs.employees));
+        var currency = sanitizeCurrency(
+          params.get('currency') || calculatorCurrency(ctx),
+        );
+        var annualLoss =
+          params.get('annualLoss') ||
+          (calc && (calc.annualLoss != null ? calc.annualLoss : calc.display && calc.display.annualLoss));
+        var hours =
+          params.get('hours') ||
+          (calc && calc.hoursPerYear);
+        var line = buildCalculatorLine(people, annualLoss, hours, currency);
+        setCalculatorSummary(form, line);
       }
     } catch (_e) {}
   }

@@ -25,7 +25,7 @@
   line-height: 1.5;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .pf-film-frame {
     aspect-ratio: 4 / 5;
   }
@@ -142,3 +142,22 @@
 .pf-film[hidden] {
   display: none !important;
 }
+
+/* D968g3 — moved from app.css (pilot hero) */
+/* BACKLOG-660 — /pilot hero matches site heading style (Inter 500, not 800). */
+body[data-page="pilot"] .pf-hero h1,
+body[data-page="pilot"] #pf-heading{
+  font-family:Inter,"Inter Fallback",system-ui,sans-serif;
+  font-weight:500;
+  letter-spacing:-0.02em;
+  line-height:1.05;
+  font-size:64px;
+  max-width:18ch;
+}
+@media (max-width:767px){
+  body[data-page="pilot"] .pf-hero h1,
+  body[data-page="pilot"] #pf-heading{
+    font-size:40px;
+  }
+}
+

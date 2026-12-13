@@ -140,14 +140,15 @@ function injectFooter(html) {
       /<footer class="site-footer entry-footer"[\s\S]*?<\/footer>/,
       renderInstitutionalFooter(),
     );
+    // BACKLOG-737 — legal-footer family removed; rewrite any leftover to compact.
     html = html.replace(
       /<footer class="site-footer legal-footer"[\s\S]*?<\/footer>/,
-      renderLegalFooter(),
+      renderInstitutionalFooter(),
     );
     return html;
   }
   if (html.includes('data-platform-footer="legal"') || html.includes("data-platform-footer='legal'")) {
-    return html.replace(/<div\s+data-platform-footer="legal"\s*><\/div>/i, renderLegalFooter());
+    return html.replace(/<div\s+data-platform-footer="legal"\s*><\/div>/i, renderInstitutionalFooter());
   }
   if (html.includes('data-platform-footer')) {
     return html.replace(/<div\s+data-platform-footer(?:="[^"]*")?\s*><\/div>/i, renderInstitutionalFooter());

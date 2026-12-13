@@ -20,7 +20,6 @@ Platform separation (three repositories, not merged):
 | Platform | Repository | Canonical URL |
 |----------|------------|---------------|
 | Public website | executia | https://executia.io |
-| Execution Engine | executia-layer | https://execution.executia.io |
 | EXECUTIA® ONE | executia-one | https://one.executia.io (deploy pending) |
 
 Canonical flow:
@@ -33,7 +32,6 @@ Canonical public site:
 https://executia.io
 
 Canonical engine:
-https://execution.executia.io/
 
 Canonical EXECUTIA® ONE (planned):
 https://one.executia.io
@@ -44,9 +42,7 @@ EXECUTIA is not a reporting tool. It is not conventional project management, acc
 Core use cases:
 - money movement and approvals
 - procurement control
-- regulated compliance execution
 - infrastructure and operational governance
-- public-sector execution integrity
 
 Primary action:
 Run the engine, understand the execution flow, then request a controlled pilot.

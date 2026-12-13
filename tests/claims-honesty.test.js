@@ -19,11 +19,11 @@ test('no Patent pending in public HTML, platform-brand.js, or llms.txt', () => {
   assert.equal(read('llms.txt').toLowerCase().includes('patent'), false);
 });
 
-test('footer tagline and founder LinkedIn label are visible in SSR HTML', () => {
+test('footer tagline and LinkedIn link are visible in SSR HTML (BACKLOG-660 compact)', () => {
   const index = read('index.html');
   assert.match(index, /EXECUTIA validates execution before it happens\./);
-  assert.match(index, /Sandis Boiko · LinkedIn/);
-  assert.doesNotMatch(index, />LinkedIn</);
+  assert.match(index, /href="https:\/\/www\.linkedin\.com\/in\/sandis-boiko-189405281"[^>]*>LinkedIn</);
+  assert.doesNotMatch(index, /Sandis Boiko · LinkedIn/);
 });
 
 test('engine labels the scenario as illustrative', () => {

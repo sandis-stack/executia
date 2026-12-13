@@ -24,15 +24,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- BACKLOG-556 — Inter critical; Source Serif below-fold deferred; extra CSS deferred. -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <!-- BACKLOG-889 D968k1 — inline Inter faces tip css2: 400;600;700 ONLY; font-display:swap; no font preload; no external Inter CSS -->
+  <style>@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/inter/inter-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}</style>
   <link rel="stylesheet" href="/assets/app.css">
   <link rel="stylesheet" href="/assets/homepage-migrated.css">
+  <!-- BACKLOG-889 D968d — defer below-fold site-film.css (hero LCP is h1). -->
+  <link rel="stylesheet" href="/assets/site-film.css" media="print" onload="this.media='all'">
+  <!-- BACKLOG-889 D968c — no preload for below-fold film poster (hero LCP). -->
   <link rel="stylesheet" href="/assets/execution-value-calculator.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/pilot.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/executive-architecture.css" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="/assets/institutional-readiness.css?v=mobile-20261110" media="print" onload="this.media='all'">
   <noscript>
+    <link rel="stylesheet" href="/assets/site-film.css">
     <link rel="stylesheet" href="/assets/execution-value-calculator.css">
     <link rel="stylesheet" href="/assets/pilot.css">
     <link rel="stylesheet" href="/assets/executive-architecture.css">
@@ -139,6 +144,30 @@
     </div>
   </section>
 
+  <!-- BACKLOG-888 F1 — homepage film: The Missing Layer (voice cut, web file has AAC audio → sound button). -->
+  <section class="site-film-section" id="film" aria-label="EXECUTIA film — The Missing Layer">
+    <div class="wrap-home">
+      <div class="site-film" data-site-film>
+          <div class="site-film-frame" style="position:relative;width:100%;aspect-ratio:16/9;overflow:hidden">
+          <img class="site-film-poster" src="/assets/film/executia-the-missing-layer-poster.jpg" alt="" width="1920" height="1080" loading="lazy" decoding="async" draggable="false">
+          <video class="site-film-video" muted loop playsinline preload="none" width="1920" height="1080" aria-label="EXECUTIA film: The Missing Layer. 83 seconds, illustrative scenario." style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;max-width:100%">
+            <source src="/assets/film/executia-the-missing-layer-web.mp4" type="video/mp4">
+          </video>
+          </div>
+          <div class="site-film-controls" hidden>
+            <button class="site-film-btn" type="button" data-site-film-sound hidden data-state="sound-off" aria-label="Turn sound on" aria-pressed="false">
+              <svg class="i-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9zM16.3 8.7l-1.4 1.4 1.9 1.9-1.9 1.9 1.4 1.4 1.9-1.9 1.9 1.9 1.4-1.4-1.9-1.9 1.9-1.9-1.4-1.4-1.9 1.9z"/></svg>
+              <svg class="i-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 4V5L7 9zM15 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM17.8 5.7a9 9 0 0 1 0 12.6l-1.4-1.4a7 7 0 0 0 0-9.8z"/></svg>
+            </button>
+            <button class="site-film-btn" type="button" data-site-film-play data-state="paused" aria-label="Play film">
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4l13 8-13 8z"/></svg>
+            </button>
+          </div>
+        </div>
+    </div>
+  </section>
+
   <!-- EXECUTIA Opening Film — first narrative experience -->
   <section class="hp-opening-film" id="opening-film" aria-label="EXECUTIA Opening Film">
     <div class="wrap-home">
@@ -154,11 +183,10 @@
         <div class="hp-film-stage" data-manifesto-stage>
           <video
             class="hp-briefing-video"
-            src="/assets/executia-briefing-v2.mp4"
             poster="/assets/executia-briefing-poster.jpg"
             controls
             playsinline
-            preload="metadata"
+            preload="none"
             hidden
             data-briefing-video
             aria-label="EXECUTIA protocol briefing"
@@ -626,11 +654,12 @@
 
 </main>
 <div class="hp-entry-close" aria-hidden="true"></div>
-<footer class="site-footer entry-footer" role="contentinfo" data-footer-ssr="true"><div class="entry-footer-inner"><svg class="entry-footer-mark" viewBox="3 4 56 56" aria-hidden="true" focusable="false"><circle cx="10" cy="32" r="4" fill="#008C9C"/><path fill="currentColor" d="M24 8h32v8H32v12h20v8H32v12h24v8H24V36h-6v-8h6z"/></svg><p class="entry-footer-brand">EXECUTIA<span class="brand-tm">®</span></p><p class="entry-footer-standard">EXECUTIA validates execution before it happens.</p><hr class="entry-footer-rule" /><p class="entry-footer-model">Built around the Execution Integrity Model®.</p><hr class="entry-footer-rule" /><nav class="entry-footer-nav entry-footer-nav--legal" aria-label="Legal and contact"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="/gdpr">Data Protection</a><a href="/contact">Contact</a><a href="/about">About</a><a href="https://www.linkedin.com/in/sandis-boiko-189405281" target="_blank" rel="noopener noreferrer">Sandis Boiko · LinkedIn</a></nav><hr class="entry-footer-rule" /><p class="entry-footer-copy">© 2026 EXECUTIA AS · Org. no. 838 230 962</p><p class="entry-footer-copy">Lerkeveien 6B, 4314 Sandnes, Norway</p><p class="entry-footer-copy"><a href="mailto:contact@executia.io">contact@executia.io</a></p></div></footer>
+<footer class="site-footer entry-footer" role="contentinfo" data-footer-ssr="true"><div class="entry-footer-inner entry-footer-inner--compact"><div class="entry-footer-brand-block"><div class="entry-footer-lockup"><svg class="entry-footer-mark" width="22" height="22" viewBox="3 4 56 56" aria-hidden="true" focusable="false"><circle cx="10" cy="32" r="4" fill="#008C9C"/><path fill="currentColor" d="M24 8h32v8H32v12h20v8H32v12h24v8H24V36h-6v-8h6z"/></svg><p class="entry-footer-brand">EXECUTIA<span class="brand-tm">®</span></p></div><div class="entry-footer-brand-text"><p class="entry-footer-standard">EXECUTIA validates execution before it happens.</p><p class="entry-footer-model">Built around the Execution Integrity Model®</p></div></div><nav class="entry-footer-nav entry-footer-nav--inline" aria-label="Legal and contact"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a><a href="/gdpr">Data Protection</a><a href="/contact">Contact</a><a href="/about">About</a><a href="https://www.linkedin.com/in/sandis-boiko-189405281" target="_blank" rel="noopener noreferrer">LinkedIn</a></nav><p class="entry-footer-legal"><span class="entry-footer-legal-seg">© 2026 EXECUTIA AS · Org. no. 838 230 962</span><span class="entry-footer-legal-seg entry-footer-legal-seg--next">Lerkeveien 6B, 4314 Sandnes, Norway</span><span class="entry-footer-legal-seg entry-footer-legal-seg--next"><a href="mailto:contact@executia.io">contact@executia.io</a></span></p></div></footer>
 <script src="/assets/platform-brand.js" defer></script>
 <script src="/assets/platform-nav.js" defer></script>
 <script type="module" src="/assets/homepage-hero.js"></script>
 <script src="/assets/homepage-story-film.js" defer></script>
+<script src="/assets/site-film.js" defer></script>
 <script src="/assets/homepage-how-it-works.js?v=engine-emerge-1" defer></script>
 <script type="module" src="/assets/execution-value-calculator.js"></script>
 <script type="module" src="/assets/pilot-ui.js"></script>
