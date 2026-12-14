@@ -85,7 +85,7 @@ test('B1: operator email HTML includes CALCULATOR when calcSummary non-empty', a
     assert.equal(out.status, 200);
     assert.equal(out.json.ok, true);
     assert.ok(operatorBodies.length >= 1, 'operator mail sent');
-    assert.match(operatorBodies[0], /<strong>CALCULATOR:<\/strong>/);
+    assert.match(operatorBodies[0], /From the calculator:/);
     assert.match(operatorBodies[0], /About 40 hours \/ year/);
     assert.doesNotMatch(operatorBodies[0], /&lt;script/);
   } finally {
@@ -119,7 +119,7 @@ test('B1: operator email omits CALCULATOR when calcSummary empty', async () => {
     const out = await runHandler(handler, { method: 'POST', body: BODY });
     assert.equal(out.status, 200);
     assert.ok(operatorBodies.length >= 1);
-    assert.doesNotMatch(operatorBodies[0], /CALCULATOR/);
+    assert.doesNotMatch(operatorBodies[0], /From the calculator/);
   } finally {
     resetPilotStoreForTests();
     globalThis.fetch = prevFetch;
