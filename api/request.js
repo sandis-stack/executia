@@ -12,13 +12,160 @@ function clean(v) { return String(v || "").trim(); }
 function emailOk(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(v)); }
 function esc(v) { return String(v||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
 
-function mailTemplate(title, lines, body) {
-  const rows = lines.map(([k,v]) => `<strong>${esc(k)}:</strong> ${esc(v)}<br/>`).join("");
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:#0f2d4a"><table width="100%" cellpadding="0" cellspacing="0" style="padding:38px 14px;background:#f3f6fa"><tr><td align="center"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:720px;background:#fff;border:1px solid #d9e1ea"><tr><td style="padding:40px"><div style="font-size:12px;letter-spacing:4px;color:#60758b;font-weight:700;margin-bottom:24px">EXECUTIA · EXECUTION CONTROL</div><h1 style="margin:0 0 18px;font-size:32px;line-height:1.12;color:#0f2d4a">${esc(title)}</h1><p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#415168">${esc(body)}</p><div style="background:#f1f5f9;border-left:4px solid #0f2d4a;padding:20px 24px;font-family:Courier New,monospace;font-size:14px;line-height:1.8;color:#2a4260">${rows}</div><div style="height:1px;background:#d9e1ea;margin:34px 0 22px"></div><p style="margin:0;font-size:14px;line-height:1.6;color:#60758b">EXECUTIA®<br/>Execution Control Standard<br/>ENTRY → ENGINE → PROOF → REQUEST</p></td></tr></table></td></tr></table></body></html>`;
+/** E3 — subject/header values: strip CR/LF + controls, collapse spaces, cap 80. */
+export function sanitizeHeaderValue(v) {
+  let s = String(v ?? "")
+    .replace(/[\r\n\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (s.length > 80) s = `${s.slice(0, 79)}…`;
+  return s;
+}
+
+/** Europe/Oslo display: `14.12.2026 06:45` */
+export function formatReceivedOslo(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Oslo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const get = (type) => parts.find((p) => p.type === type)?.value || "";
+  return `${get("day")}.${get("month")}.${get("year")} ${get("hour")}:${get("minute")}`;
+}
+
+function rowHtml(label, value) {
+  return `<div style="margin:0 0 8px"><strong style="color:#0f2d4a">${esc(label)}:</strong> <span style="color:#2a4260">${esc(value)}</span></div>`;
+}
+
+function rowText(label, value) {
+  return `${label}: ${value}`;
+}
+
+/** D2274 E1 — visitor confirmation (HTML + text/plain). */
+export function buildVisitorEmail({
+  name,
+  process,
+  company,
+  whatWentWrong,
+  volume,
+  calcSummary,
+  requestId,
+}) {
+  const nameTrim = clean(name);
+  const heading = nameTrim ? `Thank you, ${nameTrim}.` : "Thank you.";
+  const processLine = clean(process) || "—";
+  const p1 = `We received your request to check one process: ${processLine}.`;
+  const p2 =
+    "Within 48 hours you will get a written reply with a proposed scope, timeline and price. Nothing starts until you agree to it in writing, and no calls are needed.";
+  const p3 = "To add details or documents, reply to this e-mail.";
+  const safety = "We will never ask for passwords or bank logins.";
+
+  const summaryRows = [];
+  const push = (label, value) => {
+    const v = clean(value);
+    if (v) summaryRows.push([label, v]);
+  };
+  push("Company", company);
+  push("Process", process);
+  push("What went wrong", whatWentWrong);
+  push("Invoices or payments per month", volume);
+  push("From the calculator", calcSummary);
+  push("Reference", requestId);
+
+  const summaryHtml = summaryRows.map(([k, v]) => rowHtml(k, v)).join("");
+  const summaryText = summaryRows.map(([k, v]) => rowText(k, v)).join("\n");
+
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:#0f2d4a"><table width="100%" cellpadding="0" cellspacing="0" style="padding:38px 14px;background:#f3f6fa"><tr><td align="center"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:720px;background:#fff;border:1px solid #d9e1ea"><tr><td style="padding:40px"><h1 style="margin:0 0 18px;font-size:28px;line-height:1.2;color:#0f2d4a">${esc(heading)}</h1><p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#415168">${esc(p1)}</p><p style="margin:0 0 24px;font-size:16px;line-height:1.6;color:#415168">${esc(p2)}</p><h2 style="margin:0 0 12px;font-size:15px;letter-spacing:0.04em;text-transform:uppercase;color:#0f2d4a">What you sent</h2><div style="background:#f1f5f9;border-left:4px solid #0f2d4a;padding:18px 22px;font-size:14px;line-height:1.6;margin:0 0 24px">${summaryHtml}</div><p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#415168">${esc(p3)}</p><p style="margin:0 0 28px;font-size:13px;line-height:1.5;color:#60758b">${esc(safety)}</p><div style="height:1px;background:#d9e1ea;margin:0 0 18px"></div><p style="margin:0;font-size:14px;line-height:1.6;color:#60758b">EXECUTIA®<br/>EXECUTIA validates execution before it happens.<br/><a href="https://executia.io" style="color:#0f2d4a;text-decoration:underline">executia.io</a></p></td></tr></table></td></tr></table></body></html>`;
+
+  const text = [
+    heading,
+    "",
+    p1,
+    "",
+    p2,
+    "",
+    "What you sent",
+    summaryText,
+    "",
+    p3,
+    "",
+    safety,
+    "",
+    "EXECUTIA®",
+    "EXECUTIA validates execution before it happens.",
+    "executia.io",
+  ].join("\n");
+
+  return {
+    subject: "Your EXECUTIA pilot request",
+    html,
+    text,
+    replyTo: "control@executia.io",
+  };
+}
+
+/** D2274 E2 — operator intake mail. */
+export function buildOperatorEmail({
+  company,
+  name,
+  email,
+  process,
+  whatWentWrong,
+  volume,
+  calcSummary,
+  requestId,
+  receivedAtIso,
+}) {
+  const companyDisp = clean(company) || "unknown company";
+  const processDisp = clean(process) || "—";
+  const subject = sanitizeHeaderValue(
+    `Pilot request — ${companyDisp} — ${processDisp}`,
+  );
+  const received = formatReceivedOslo(receivedAtIso);
+
+  const rows = [
+    ["Company", clean(company) || "—"],
+    ["Name", clean(name) || "—"],
+    ["Work email", clean(email) || "—"],
+    ["Process", clean(process) || "—"],
+    ["What went wrong", clean(whatWentWrong) || "—"],
+    ["Invoices or payments per month", clean(volume) || "—"],
+  ];
+  if (clean(calcSummary)) rows.push(["From the calculator", clean(calcSummary)]);
+  rows.push(["Received", received || "—"]);
+  rows.push(["Reference", clean(requestId) || "—"]);
+
+  const emailVal = clean(email);
+  const rowsHtml = rows
+    .map(([k, v]) => {
+      if (k === "Work email" && emailOk(emailVal)) {
+        return `<div style="margin:0 0 8px"><strong style="color:#0f2d4a">${esc(k)}:</strong> <a href="mailto:${esc(emailVal)}" style="color:#0f2d4a">${esc(emailVal)}</a></div>`;
+      }
+      return rowHtml(k, v);
+    })
+    .join("");
+  const rowsText = rows.map(([k, v]) => rowText(k, v)).join("\n");
+
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f3f6fa;font-family:Arial,Helvetica,sans-serif;color:#0f2d4a"><table width="100%" cellpadding="0" cellspacing="0" style="padding:38px 14px;background:#f3f6fa"><tr><td align="center"><table width="100%" cellpadding="0" cellspacing="0" style="max-width:720px;background:#fff;border:1px solid #d9e1ea"><tr><td style="padding:40px"><h1 style="margin:0 0 18px;font-size:24px;line-height:1.2;color:#0f2d4a">Pilot request</h1><div style="background:#f1f5f9;border-left:4px solid #0f2d4a;padding:18px 22px;font-size:14px;line-height:1.6;margin:0 0 24px">${rowsHtml}</div><div style="height:1px;background:#d9e1ea;margin:0 0 18px"></div><p style="margin:0;font-size:14px;line-height:1.6;color:#60758b">EXECUTIA®</p></td></tr></table></td></tr></table></body></html>`;
+
+  const text = ["Pilot request", "", rowsText, "", "EXECUTIA®"].join("\n");
+
+  return {
+    subject,
+    html,
+    text,
+    replyTo: emailOk(email) ? clean(email) : undefined,
+  };
 }
 
 // ── sendEmail — isolated, never throws; timeoutMs capped by caller (B4) ─────
-async function sendEmail({ to, subject, html, timeoutMs = 8000 }) {
+async function sendEmail({ to, subject, html, text, replyTo, timeoutMs = 8000 }) {
   if (!process.env.RESEND_API_KEY) {
     console.warn("RESEND_API_KEY_MISSING");
     return { ok:false, skipped:true, error:"RESEND_API_KEY_MISSING" };
@@ -30,20 +177,23 @@ async function sendEmail({ to, subject, html, timeoutMs = 8000 }) {
   const controller = new AbortController();
   const timeout    = setTimeout(() => controller.abort(), waitMs);
   try {
+    const payload = {
+      from: process.env.FROM_EMAIL || "EXECUTIA <no-reply@mail.executia.io>",
+      to:   recipients,
+      subject: sanitizeHeaderValue(subject),
+      html,
+    };
+    if (text) payload.text = text;
+    if (replyTo) payload.reply_to = sanitizeHeaderValue(replyTo);
     const r = await fetch("https://api.resend.com/emails", {
       method:  "POST",
       headers: { Authorization:`Bearer ${process.env.RESEND_API_KEY}`, "Content-Type":"application/json" },
-      body:    JSON.stringify({
-        from: process.env.FROM_EMAIL || "EXECUTIA <no-reply@mail.executia.io>",
-        to:   recipients,
-        subject,
-        html
-      }),
+      body:    JSON.stringify(payload),
       signal: controller.signal
     });
-    const text = await r.text().catch(() => "");
+    const textBody = await r.text().catch(() => "");
     let data = {};
-    try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
+    try { data = textBody ? JSON.parse(textBody) : {}; } catch { data = { raw: textBody }; }
     if (!r.ok) {
       console.error("RESEND_FAILED", r.status, JSON.stringify(data));
       return { ok:false, status:r.status, error:data };
@@ -145,9 +295,11 @@ export default async function handler(req, res) {
     const organization = clean(b.organization || b.company);
     const operator     = clean(b.operator     || b.name);
     const email        = clean(b.email);
-    const sector       = clean(b.sector       || "Not specified");
+    const sectorRaw    = clean(b.sector);
+    const sector       = sectorRaw || "Not specified";
     const context      = clean(b.context      || b.message);
-    const outcome      = clean(b.outcome      || b.value || "Not specified");
+    const outcomeRaw   = clean(b.outcome || b.value);
+    const outcome      = outcomeRaw || "Not specified";
     const calcSummary  = calculatorSummaryFromBody(b);
 
     if (honeypot) {
@@ -201,28 +353,26 @@ export default async function handler(req, res) {
     });
     const dbOk = Boolean(stored.ok);
 
-    const userHtml = mailTemplate(
-      "Thank you. We received your request to check one process.",
-      [["REQUEST ID",requestId],["REPLY","We reply in writing within 48 hours."]],
-      "We never ask for passwords or bank logins."
-    );
-    // B1 — include calculator summary on operator mail when non-empty
-    const operatorLines = [
-      ["REQUEST ID",requestId],
-      ["ORGANIZATION",organization],
-      ["OPERATOR",operator],
-      ["EMAIL",email],
-      ["SECTOR",sector],
-      ["CONTEXT",context],
-      ["Invoices or payments per month",outcome],
-      ["RECEIVED",receivedAt],
-    ];
-    if (calcSummary) operatorLines.push(["CALCULATOR", calcSummary]);
-    const operatorHtml = mailTemplate(
-      "New EXECUTIA pilot request received.",
-      operatorLines,
-      "Review the requested process and define the controlled pilot scope."
-    );
+    const visitorMail = buildVisitorEmail({
+      name: operator,
+      process: sectorRaw,
+      company: organization,
+      whatWentWrong: context,
+      volume: outcomeRaw,
+      calcSummary,
+      requestId,
+    });
+    const operatorMail = buildOperatorEmail({
+      company: organization,
+      name: operator,
+      email,
+      process: sectorRaw,
+      whatWentWrong: context,
+      volume: outcomeRaw,
+      calcSummary,
+      requestId,
+      receivedAtIso: receivedAt,
+    });
 
     const operatorTo = process.env.OPERATOR_EMAIL || "control@executia.io";
 
@@ -234,16 +384,32 @@ export default async function handler(req, res) {
     const sendTimeout = () => Math.min(8000, remainingMs());
 
     let [userEmail, operatorEmail] = await Promise.all([
-      sendEmail({ to:email, subject:`EXECUTIA — we received your pilot request (${requestId})`, html:userHtml, timeoutMs: sendTimeout() }),
-      sendEmail({ to:operatorTo, subject:`EXECUTIA — New pilot request (${requestId})`, html:operatorHtml, timeoutMs: sendTimeout() })
+      sendEmail({
+        to: email,
+        subject: visitorMail.subject,
+        html: visitorMail.html,
+        text: visitorMail.text,
+        replyTo: visitorMail.replyTo,
+        timeoutMs: sendTimeout(),
+      }),
+      sendEmail({
+        to: operatorTo,
+        subject: operatorMail.subject,
+        html: operatorMail.html,
+        text: operatorMail.text,
+        replyTo: operatorMail.replyTo,
+        timeoutMs: sendTimeout(),
+      }),
     ]);
 
     // Operator retry only when enough budget remains (≥ 2.5 s)
     if (!operatorEmail.ok && remainingMs() >= 2500) {
       operatorEmail = await sendEmail({
         to: operatorTo,
-        subject: `EXECUTIA — New pilot request (${requestId})`,
-        html: operatorHtml,
+        subject: operatorMail.subject,
+        html: operatorMail.html,
+        text: operatorMail.text,
+        replyTo: operatorMail.replyTo,
         timeoutMs: sendTimeout(),
       });
     }

@@ -118,15 +118,14 @@ test('POST /api/request {} → 400 MISSING_REQUIRED_FIELDS; mocked Resend ok pat
     assert.equal(ok.json.email_user_sent, true);
     assert.equal(ok.json.email_operator_sent, true);
     assert.ok(calls.length >= 2, 'Resend called for user + operator');
-    // BACKLOG-575 F4 — plain-English customer confirmation.
-    const userMail = calls.find((c) => c.body && /we received your pilot request/i.test(c.body.subject || ''));
+    // BACKLOG-1249 / D2274 — visitor subject fixed; id in body Reference only.
+    const userMail = calls.find((c) => c.body && c.body.subject === 'Your EXECUTIA pilot request');
     assert.ok(userMail, 'customer confirmation subject');
-    // BACKLOG-659 — request id is uuid (durable row PK), not EXE-timestamp
-    assert.match(userMail.body.subject, /EXECUTIA — we received your pilot request \([0-9a-f-]{36}\)/i);
-    assert.match(String(userMail.body.html), /We never ask for passwords or bank logins/);
+    assert.equal(userMail.body.subject, 'Your EXECUTIA pilot request');
+    assert.match(String(userMail.body.html), /We will never ask for passwords or bank logins/);
     assert.doesNotMatch(String(userMail.body.html), /UNDER REVIEW|Execution request registered|RESPONSE WINDOW|STATUS/);
     assert.doesNotMatch(userMail.body.subject, /Request registered/);
-    const opMail = calls.find((c) => c.body && /New pilot request/i.test(c.body.subject || ''));
+    const opMail = calls.find((c) => c.body && /^Pilot request —/.test(c.body.subject || ''));
     assert.ok(opMail);
     assert.match(String(opMail.body.html), /Invoices or payments per month/);
     assert.doesNotMatch(String(opMail.body.html), /EXPECTED VALUE/);
