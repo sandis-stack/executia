@@ -54,11 +54,16 @@ function buildRequestUrl(state) {
   const params = new URLSearchParams({
     source: 'calculator',
     mode: state.mode,
-    people: String(state.people),
     currency: state.currency,
-    annualLoss: String(state.annualLoss),
-    hours: String(state.hoursPerYear),
   });
+  // BACKLOG-1359 / CTO-D2360 — omit people/annualLoss/hours until the visitor has typed.
+  if (state.people != null && state.people !== '') params.set('people', String(state.people));
+  if (state.annualLoss != null && state.annualLoss !== '') {
+    params.set('annualLoss', String(state.annualLoss));
+  }
+  if (state.hoursPerYear != null && state.hoursPerYear !== '') {
+    params.set('hours', String(state.hoursPerYear));
+  }
   return `/request?${params.toString()}`;
 }
 
@@ -193,6 +198,34 @@ function initCalculator(root) {
     const dupAmt = smallResults.querySelector('[data-small="duplicateAmt"]');
     const delayAmt = smallResults.querySelector('[data-small="delaysAmt"]');
     const formulas = smallResults.querySelector('[data-small="formulas"]');
+
+    // BACKLOG-1359 / CTO-D2360 — no estimate figure before the visitor's own input.
+    if (!visitorTouched) {
+      if (big) big.textContent = '—';
+      if (hoursLine) {
+        hoursLine.textContent = 'Change any number to your own to see your estimate.';
+      }
+      if (dupBar) dupBar.style.width = '0';
+      if (delayBar) delayBar.style.width = '0';
+      if (dupAmt) {
+        dupAmt.classList.remove('is-unknown');
+        dupAmt.textContent = '—';
+      }
+      if (delayAmt) {
+        delayAmt.classList.remove('is-unknown');
+        delayAmt.textContent = '—';
+      }
+      if (formulas) formulas.innerHTML = '';
+      if (cta) {
+        cta.href = buildRequestUrl({ mode, currency });
+        cta.textContent = 'Send one decision';
+        cta.classList.remove('is-disabled');
+        cta.setAttribute('aria-disabled', 'false');
+      }
+      if (ctaHint) ctaHint.textContent = '';
+      updateHoursLive();
+      return;
+    }
 
     if (big) big.textContent = moneyDisplay(result.display.annualLoss, currency);
     if (hoursLine) {

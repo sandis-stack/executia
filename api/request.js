@@ -137,7 +137,7 @@ export function buildOperatorEmail({
     ["What went wrong", clean(whatWentWrong) || "—"],
     ["Invoices or payments per month", clean(volume) || "—"],
   ];
-  if (clean(calcSummary)) rows.push(["From the calculator", clean(calcSummary)]);
+  if (clean(calcSummary)) rows.push(["From the calculator", clean(calcSummary).replace(/^From the calculator:\s*/i, "")]);
   rows.push(["Received", received || "—"]);
   rows.push(["Reference", clean(requestId) || "—"]);
 
