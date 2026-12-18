@@ -221,8 +221,8 @@
         var hours =
           params.get('hours') ||
           (calc && calc.hoursPerYear);
-        var line = buildCalculatorLine(people, annualLoss, hours, currency);
-        setCalculatorSummary(form, line);
+        var hasFigure = Boolean(people) || (annualLoss != null && annualLoss !== '') || (hours != null && hours !== '');
+        if (hasFigure) setCalculatorSummary(form, buildCalculatorLine(people, annualLoss, hours, currency));
       }
     } catch (_e) {}
   }
