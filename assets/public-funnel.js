@@ -402,7 +402,8 @@ export function prefillRequestForm(form) {
       parts.push(`about ${formatCurrency(Number(annualLoss), currency)} a year`);
     }
     if (hours != null && hours !== '') parts.push(`${hours} hours a year`);
-    const line = parts.length ? `From the calculator: ${parts.join(' · ')}` : 'From the calculator.';
+    if (!parts.length) return;
+    const line = `From the calculator: ${parts.join(' · ')}`;
     const wrap = form.querySelector('#calculator-summary-wrap');
     const summary = form.querySelector('#calculator-summary');
     const meta = form.querySelector('#calculator-meta');
